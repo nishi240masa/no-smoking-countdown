@@ -3,113 +3,146 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>禁煙カウントダウン</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='26' width='14' height='12' fill='%23e8913a'/><rect x='18' y='26' width='34' height='12' fill='%23fff' stroke='%23ccc'/><circle cx='54' cy='32' r='6' fill='%23ff3d1f'/></svg>">
+<title>禁煙作戦</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><polygon points='32,2 58,17 58,47 32,62 6,47 6,17' fill='%23e8001c'/><text x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-weight='900'>禁</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Oswald:wght@500;700&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ink:#10202b;--ember:#ff3d1f;--filter:#e8913a;--white:#fff;--mute:#5b6a74;--line:#dfe5e8;
-  --big:"Dela Gothic One","Hiragino Sans","Noto Sans JP",sans-serif;--body:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif}
+:root{color-scheme:dark;--bg:#060606;--or:#ff8a00;--or2:#ffb347;--red:#e8001c;--grn:#39ff7a;--wh:#f4f1ea;--dim:#2c1a06;--line:#ff8a0050;
+  --min:"Shippori Mincho B1","Hiragino Mincho ProN","Noto Serif JP",serif;--en:"Oswald","Arial Narrow",sans-serif;--body:"Noto Sans JP","Hiragino Sans",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--white);color:var(--ink);font:500 16px/1.6 var(--body);overflow-x:clip}
-.band{padding-block:clamp(36px,6vw,80px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+body{color:var(--wh);font:500 16px/1.6 var(--body);overflow-x:clip;
+  background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23ff8a00' stroke-opacity='.08'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;background:repeating-linear-gradient(transparent 0 2px,#0000001f 2px 4px)}
+.band{padding-block:clamp(32px,5vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-h2{font:400 clamp(28px,4.4vw,44px)/1.1 var(--big);margin:0 0 8px}
-.lead{color:var(--mute);margin:0 0 32px;max-width:40em}
+.hz{height:14px;background:repeating-linear-gradient(-45deg,var(--or) 0 14px,#000 14px 28px)}
+.hz.red{background:repeating-linear-gradient(-45deg,var(--red) 0 14px,#000 14px 28px)}
+.en{font:500 13px/1.2 var(--en);letter-spacing:.14em;color:var(--or)}
+.ttl{font:800 clamp(36px,6vw,76px)/1.02 var(--min);margin:0;transform:scaleX(.84);transform-origin:left;white-space:nowrap}
+h2.ttl{font-size:clamp(30px,4.6vw,56px);margin-top:6px}
+.lead{color:#c9b9a3;margin:10px 0 28px;max-width:40em}
+.pn{position:relative;padding:18px;border:1px solid var(--line);background:#0b0703d9}
+.pn::before,.pn::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--or)}
+.pn::before{left:-2px;top:-2px;border-right:0;border-bottom:0}
+.pn::after{right:-2px;bottom:-2px;border-left:0;border-top:0}
 
 /* hero */
-#hero{position:relative;min-height:max(640px,100svh);display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
-  background:linear-gradient(var(--skyTop,#9aa3a8),var(--skyBot,#cfd3cf))}
-#scene{position:absolute;inset:0;width:100%;height:100%}
-#smoke{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hero-in{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,3vw,32px);padding:32px max(5vw,16px) clamp(120px,18vw,190px)}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-weight:700}
-.top h1{font:400 clamp(20px,2.6vw,26px)/1.1 var(--big);margin:0}
-.top span{font-size:14px}
-.timer{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px clamp(14px,2.6vw,36px);font-family:var(--big);line-height:1}
-.u{display:flex;flex-direction:column}
-.u b{font-weight:400;font-size:clamp(44px,9vw,124px);white-space:nowrap}
-.u.ms b{font-size:clamp(34px,6.4vw,88px);color:var(--ember)}
-.u i{font:700 14px/1 var(--body);font-style:normal;margin-top:8px}
-.dg{display:inline-block;width:.92em;text-align:center}
-.rest{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
-.cig{position:relative;cursor:pointer}
-.cig svg{display:block;width:100%;height:auto;overflow:visible}
-.cigmeta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700;font-size:14px;margin-top:10px;font-variant-numeric:tabular-nums}
-@keyframes drift{to{transform:translateX(-50%)}}
-.clouds{animation:drift linear infinite}
-@keyframes flick{from{opacity:.75}to{opacity:1}}
-#ember{animation:flick .9s ease-in-out infinite alternate}
+#hero{min-height:100svh;display:flex;flex-direction:column}
+.bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(5vw,16px);font:500 14px var(--en);letter-spacing:.12em;color:var(--or);border-bottom:1px solid var(--line)}
+.bar b{color:var(--wh);font-weight:500}
+.hero-in{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3vw,34px)}
+.status{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{font:700 14px/1 var(--en);letter-spacing:.14em;padding:7px 10px;background:var(--or);color:#000}
+.tag.red{background:var(--red);color:#fff}
+.blink{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.timer{display:flex;justify-content:center;align-items:flex-end;gap:clamp(2px,.8vw,10px);padding:clamp(14px,2.4vw,30px) clamp(8px,2vw,28px)}
+.grp{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dgs{display:flex;gap:clamp(2px,.4vw,6px)}
+.dgs svg{width:clamp(22px,6.3vw,84px);height:auto;display:block;transform:skewX(-6deg)}
+.dgs polygon{fill:var(--dim)}
+.dgs polygon.on{fill:var(--or)}
+.grp.ms polygon.on{fill:var(--red)}
+.colon{display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.8vw,24px);height:clamp(37px,10.5vw,140px);margin-bottom:26px}
+.colon i{width:clamp(4px,1vw,12px);aspect-ratio:1;background:var(--or)}
+.grp .en{font-size:12px}
+.rest{font:500 15px var(--en);letter-spacing:.08em;color:#c9b9a3;text-align:center}
+.gauge{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;cursor:pointer}
+.cell{height:30px;background:var(--dim);position:relative;overflow:hidden}
+.cell i{position:absolute;inset:0 auto 0 0;background:var(--or)}
+.gmeta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font:500 14px var(--en);letter-spacing:.08em}
+.gmeta b{color:var(--or);font-weight:700}
 
-/* figures */
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 24px;border-top:2px solid var(--ink)}
-.fig{padding:20px 20px 22px 0;border-bottom:1px solid var(--line)}
-.fig b{display:block;font:400 clamp(26px,2.5vw,36px)/1.1 var(--big);white-space:nowrap}
-.fig span{color:var(--mute);font-size:14px}
-.fig.key b{color:var(--ember)}
-#buyable{margin:24px 0 0;font-weight:700;font-size:18px}
-#buyable em{font-style:normal;color:var(--ember)}
+/* readouts */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.ro b{display:block;font:700 clamp(28px,3vw,40px)/1.15 var(--en);color:var(--wh);white-space:nowrap;margin-top:6px;font-variant-numeric:tabular-nums}
+.ro.key b{color:var(--or)}
+.ro span{color:#c9b9a3;font-size:14px}
+#buyable{margin:22px 0 0;font-weight:700;font-size:17px}
+#buyable em{font-style:normal;color:var(--or)}
 
-/* sos */
-#sos{background:var(--ink);color:#fff}
-#sos .lead{color:#b9c6ce}
-.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
-button{font:700 17px/1.3 var(--body);cursor:pointer;border-radius:14px;padding:18px 20px;min-height:44px;border:2px solid #fff;background:transparent;color:#fff;text-align:left;transition:transform .12s}
-button small{display:block;font-weight:500;font-size:14px;opacity:.8;margin-top:4px}
-button:hover{transform:translateY(-2px)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
-button.hot{background:var(--ember);border-color:var(--ember);font-size:20px}
-.score{display:flex;gap:40px;flex-wrap:wrap;margin-top:32px}
-.score b{display:block;font:400 clamp(32px,4vw,48px)/1 var(--big)}
-.score span{color:#b9c6ce;font-size:14px}
+/* emergency */
+#emg{background:#120000}
+.emg{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:700px){.emg{grid-template-columns:minmax(0,1fr)}}
+button{font:700 17px/1.3 var(--body);cursor:pointer;color:var(--wh);background:#0b0703;border:2px solid var(--or);padding:16px 18px;min-height:44px;text-align:left;border-radius:0;transition:background .15s}
+button:hover{background:#2a1500}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--grn);outline-offset:3px}
+button small{display:block;font:500 13px var(--en);letter-spacing:.12em;color:var(--or);margin-top:4px}
+#sosBtn{width:min(280px,100%);aspect-ratio:1.1;margin:0 auto;border:0;background:var(--red);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#sosBtn:hover{background:#ff1a33}
+#sosBtn .k{font:800 clamp(64px,9vw,88px)/1 var(--min)}
+#sosBtn small{color:#fff}
+.side{display:grid;gap:14px}
+.cnt{display:flex;gap:36px;flex-wrap:wrap;margin-top:6px}
+.cnt b{display:block;font:700 40px/1 var(--en);color:var(--or)}
+.cnt span{font-size:14px;color:#c9b9a3}
 
-/* milestones */
-.steps{display:grid;gap:4px}
-.step{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.step .t{font:400 18px var(--big)}
-.step .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
-.step .bar i{display:block;height:100%;background:var(--ink);border-radius:5px}
-.step.done .bar i{background:var(--ember)}
-.step p{grid-column:2;margin:0;font-size:15px}
-.step:not(.done) p{color:var(--mute)}
+/* recovery */
+.rec{display:grid;gap:10px}
+.rw{display:grid;grid-template-columns:5em minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 16px;border-left:4px solid var(--dim);background:#0b0703d9}
+.rw .t{font:700 20px var(--en);color:var(--or)}
+.rw .st{font:700 13px var(--en);letter-spacing:.12em;color:#7a6a55}
+.rw.done{border-color:var(--grn)}.rw.done .st{color:var(--grn)}
+.rw.now{border-color:var(--or)}.rw.now .st{color:var(--or)}
+.rw p{margin:0}
+.rw .bar2{grid-column:2/4;height:6px;background:var(--dim)}
+.rw .bar2 i{display:block;height:100%;background:var(--or)}
+.rw.done .bar2 i{background:var(--grn)}
+@media(max-width:600px){.rw{grid-template-columns:4.2em minmax(0,1fr)}.rw .st{grid-column:2}.rw .bar2{grid-column:1/3}}
 
 /* settings */
-#set{background:#f1f4f5}
-details summary{cursor:pointer;font:400 22px var(--big);list-style:none;min-height:44px}
-details summary::after{content:" ＋";color:var(--ember)}
-details[open] summary::after{content:" －"}
+details summary{cursor:pointer;list-style:none;font:800 26px var(--min);min-height:44px}
+details summary::after{content:"  ＋";color:var(--or)}
+details[open] summary::after{content:"  －"}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin-top:16px}
-label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
-input{font:500 16px var(--body);padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px;color:var(--or)}
+input{font:500 16px var(--body);padding:10px 12px;border:1px solid var(--or);background:#000;color:var(--wh);min-height:44px;border-radius:0}
 .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
-.row button{color:var(--ink);border-color:var(--ink);padding:10px 20px}
-.row button.hot{color:#fff}
-footer{background:var(--ink);color:#b9c6ce;text-align:center;font-size:14px}
+footer{text-align:center;color:#8a7a65;font-size:14px}
 
-/* modal */
-.modal{position:fixed;inset:0;background:#10202bd9;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+/* overlays */
+.modal{position:fixed;inset:0;background:#000000e6;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal.open{display:flex}
-.box{background:#fff;border-radius:22px;padding:28px 24px;width:min(560px,100%);text-align:center;position:relative}
-.box h3{font:400 24px/1.2 var(--big);margin:0 0 6px}
-.x{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;border:none;color:var(--ink);font-size:26px;text-align:center}
-.orb{width:200px;height:200px;margin:22px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfe9ff,#3aa9e8);transform:scale(.45);transition:transform 4s ease-in-out;display:grid;place-items:center}
-.orb span{font:400 30px var(--big);color:#fff;transform:scale(1.8)}
-#phase{font:400 22px var(--big);min-height:30px}
-#quote{color:var(--mute);margin-top:12px;min-height:3.2em}
-.hud{display:flex;justify-content:space-between;font:400 18px var(--big);margin:8px 0}
-#game{position:relative;height:340px;border-radius:14px;overflow:hidden;background:linear-gradient(#4bb4ee,#bfe9ff);user-select:none;touch-action:manipulation}
+.box{width:min(600px,100%);text-align:center;position:relative;padding:28px 22px}
+.box h3{font:800 30px/1.1 var(--min);margin:6px 0 0}
+.x{position:absolute;top:6px;right:6px;width:44px;height:44px;padding:0;border:0;background:none;font-size:26px;text-align:center;color:var(--or)}
+.hex{width:200px;margin:20px auto;transform:scale(.45);transition:transform 4s ease-in-out}
+.hex svg{width:100%;display:block}
+#phase{font:800 26px var(--min);min-height:34px}
+#sync{font:700 20px var(--en);color:var(--or);letter-spacing:.08em;margin-top:6px}
+#quote{color:#c9b9a3;margin-top:12px;min-height:3.2em}
+.hud{display:flex;justify-content:space-between;font:700 18px var(--en);letter-spacing:.1em;color:var(--or);margin:12px 0 8px}
+#game{position:relative;height:340px;overflow:hidden;border:1px solid var(--or);user-select:none;touch-action:manipulation;
+  background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='50'%3E%3Cpath d='M14 33L0 25L0 8L14 0L28 8L28 25L14 33L14 50' fill='none' stroke='%23ff8a00' stroke-opacity='.18'/%3E%3C/svg%3E")}
 .fall{position:absolute;left:0;top:0;width:64px;height:64px;cursor:pointer;will-change:transform}
 .fall svg{width:100%;height:100%}
-.pop{position:absolute;font:400 16px var(--big);color:#fff;pointer-events:none;animation:up .7s forwards;text-shadow:0 2px 0 var(--ink)}
+.pop{position:absolute;font:700 16px var(--en);color:var(--or);pointer-events:none;animation:up .7s forwards}
 @keyframes up{to{transform:translateY(-40px);opacity:0}}
-.box .go{background:var(--ember);border-color:var(--ember);margin-top:14px;text-align:center;width:100%}
-.box p{color:var(--mute);font-size:14px;margin:10px 0 0}
+.box p{color:#c9b9a3;font-size:14px;margin:10px 0 0}
+.go{width:100%;text-align:center;margin-top:14px;background:var(--or);color:#000}
+.go:hover{background:var(--or2)}
+.judges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 14px}
+.jd{border:2px solid var(--or);padding:16px 6px;font:800 clamp(22px,5vw,34px)/1.1 var(--min)}
+.jd small{display:block;font:500 12px var(--en);letter-spacing:.12em;color:var(--or);margin-bottom:8px}
+.jd.no{background:var(--red);border-color:var(--red)}
+#verdict{font-weight:700;min-height:1.6em}
 
-#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140px);background:var(--ink);color:#fff;font-weight:700;padding:14px 20px;border-radius:14px;z-index:60;transition:transform .35s,visibility .35s;visibility:hidden;max-width:calc(100vw - 32px);text-align:center}
+#card{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;justify-content:center;padding:0 max(8vw,20px);cursor:pointer;transition:opacity .6s}
+#card.hide{opacity:0;pointer-events:none}
+#card .ep{font:800 clamp(56px,11vw,150px)/1 var(--min);transform:scaleX(.8);transform-origin:left;white-space:nowrap}
+#card .sub{font:800 clamp(32px,6vw,80px)/1.1 var(--min);transform:scaleX(.8);transform-origin:left;margin-top:16px;white-space:nowrap}
+#card .en{margin-top:28px}
+#flash{position:fixed;inset:0;z-index:75;background:var(--red);display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-align:center}
+#flash.on{display:flex;animation:blink .25s steps(2) 6}
+#flash b{font:800 clamp(80px,18vw,220px)/1 var(--min)}
+#flash div{font:800 clamp(24px,5vw,48px)/1.2 var(--min)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140px);visibility:hidden;background:#000;border:2px solid var(--or);color:var(--wh);font-weight:700;padding:14px 20px;z-index:60;transition:transform .3s,visibility .3s;max-width:calc(100vw - 32px);text-align:center}
 #toast.show{transform:translate(-50%,0);visibility:visible}
-#confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:85}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -118,126 +151,120 @@ footer{background:var(--ink);color:#b9c6ce;text-align:center;font-size:14px}
 <body>
 <canvas id="confetti"></canvas>
 
-<header id="hero">
-  <svg id="scene" preserveAspectRatio="xMidYMax slice" viewBox="0 0 1440 900" aria-hidden="true">
-    <defs>
-      <radialGradient id="sunG"><stop offset="0" stop-color="#fff6d8"/><stop offset=".55" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
-      <g id="cl"><path d="M0 80a50 50 0 0 1 60-48a70 70 0 0 1 130-10a45 45 0 0 1 70 58z"/></g>
-    </defs>
-    <circle id="sun" cx="1130" cy="900" r="150" fill="url(#sunG)"/>
-    <g class="clouds" style="animation-duration:240s" fill="#ffffff" opacity=".35">
-      <use href="#cl" x="80" y="120" transform="scale(1.4)"/><use href="#cl" x="620" y="70" transform="scale(1.4)"/>
-      <use href="#cl" x="1100" y="160" transform="scale(1.4)"/><use href="#cl" x="1580" y="120" transform="scale(1.4)"/>
-      <use href="#cl" x="2120" y="70" transform="scale(1.4)"/><use href="#cl" x="2600" y="160" transform="scale(1.4)"/>
-    </g>
-    <g class="clouds" style="animation-duration:150s" fill="#ffffff" opacity=".6">
-      <use href="#cl" x="200" y="420" transform="scale(1.1)"/><use href="#cl" x="900" y="360" transform="scale(1.1)"/>
-      <use href="#cl" x="1500" y="440" transform="scale(1.1)"/><use href="#cl" x="2160" y="420" transform="scale(1.1)"/>
-      <use href="#cl" x="2860" y="360" transform="scale(1.1)"/><use href="#cl" x="3460" y="440" transform="scale(1.1)"/>
-    </g>
-    <!-- skyline -->
-    <path id="far" fill="#7f8f99" d="M0 900V760h60v-40h50v60h70v-90h40v-30h30v30h40v120h60v-70h90v-50h50v50h40v90h80v-130h60v40h40v-60h70v100h60v-40h80v70h50v-110h40v-30h20v30h40v80h90v-50h60v70h70v-120h50v60h80v-40h60v80h70V900z"/>
-    <path id="near" fill="#10202b" d="M0 900V820h90v-30h60v50h110v-60h70v80h40v-110h30v-20h20v20h30v90h120v-40h80v60h60v-70h90v40h50v-100h80v100h70v-50h60v60h90v-80h40v-30h30v30h40v90h100v-40h60v50h80v-70h70V900z"/>
-  </svg>
-  <canvas id="smoke"></canvas>
+<div id="card" title="クリックで閉じる">
+  <div class="ep" id="cardEp">第壱日</div>
+  <div class="sub" id="cardSub">最後の一服</div>
+  <div class="en" id="cardEn">OPERATION: NO SMOKING</div>
+</div>
+<div id="flash"><b>警告</b><div>喫煙反応を検知</div></div>
 
-  <div class="hero-in wrap" style="width:100%">
-    <div class="top"><h1 id="title">禁煙、ゴールまであと</h1><span>2026年12月26日（土）朝6:00</span></div>
-    <div class="timer" id="timer"></div>
-    <div class="rest" id="rest">残り 0 ミリ秒</div>
-    <div class="cig" id="cig" title="これが最後の1本">
-      <svg viewBox="0 0 1000 90" id="cigsvg">
-        <defs>
-          <linearGradient id="paperG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f1efe9"/><stop offset="1" stop-color="#d9d5cc"/></linearGradient>
-          <linearGradient id="filtG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3a957"/><stop offset="1" stop-color="#c46f22"/></linearGradient>
-          <radialGradient id="emG"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#ff7a1f"/><stop offset="1" stop-color="#c41a00"/></radialGradient>
-        </defs>
-        <ellipse id="shadow" cx="500" cy="82" rx="500" ry="6" fill="#10202b" opacity=".18"/>
-        <rect x="0" y="12" width="210" height="58" rx="8" fill="url(#filtG)"/>
-        <g fill="#b8651d" opacity=".6"><circle cx="40" cy="28" r="3"/><circle cx="90" cy="50" r="3"/><circle cx="150" cy="30" r="3"/><circle cx="120" cy="60" r="2"/><circle cx="60" cy="58" r="2"/><circle cx="180" cy="48" r="3"/></g>
-        <rect x="200" y="12" width="14" height="58" fill="#c9a24a"/>
-        <rect id="paper" x="214" y="12" width="786" height="58" fill="url(#paperG)"/>
-        <rect id="ash" x="960" y="13" width="26" height="56" rx="6" fill="#8a8580"/>
-        <rect id="ember" x="986" y="12" width="14" height="58" rx="7" fill="url(#emG)"/>
-      </svg>
-      <div class="cigmeta"><span id="startLabel">開始 -</span><span id="pct">0%</span></div>
+<header id="hero">
+  <div class="hz"></div>
+  <div class="bar"><span>OPERATION <b>NO SMOKING</b></span><span>JST <b id="clock">--</b></span></div>
+  <div class="hero-in band wrap" style="width:100%">
+    <div>
+      <div class="status"><span class="tag" id="phaseTag">第一段階</span><span class="tag red blink" id="stTag">作戦継続中</span></div>
+      <h1 class="ttl" id="title" style="margin-top:16px">禁煙完遂まで、あと</h1>
+    </div>
+    <div class="pn timer" id="timer"></div>
+    <div class="rest" id="rest">REMAINING 0 MS</div>
+    <div>
+      <div class="en" style="margin-bottom:10px">PROGRESS / 14 DAYS</div>
+      <div class="gauge" id="gauge"></div>
+      <div class="gmeta"><span>開始 12.12 06:00 → 完遂 12.26 06:00</span><span>進捗率 <b id="pct">0%</b></span></div>
     </div>
   </div>
 </header>
 
+<div class="hz"></div>
 <section class="band">
   <div class="wrap">
-    <h2>やめてから、これだけ取り戻した</h2>
-    <p class="lead">1日の本数と1箱の値段は、下の設定で変えられます。</p>
-    <div class="figs">
-      <div class="fig key"><b id="saved">¥0</b><span>浮いたお金</span></div>
-      <div class="fig"><b id="notSmoked">0本</b><span>吸わなかった本数</span></div>
-      <div class="fig"><b id="life">0分</b><span>取り戻した寿命（1本で約11分という説）</span></div>
-      <div class="fig"><b id="elapsed">-</b><span>禁煙を続けている時間</span></div>
+    <div class="en">RECOVERED RESOURCES</div>
+    <h2 class="ttl">奪還した資源</h2>
+    <p class="lead">1日の本数と1箱の値段は、下の設定で変えられる。</p>
+    <div class="grid">
+      <div class="pn ro key"><div class="en">FUNDS</div><b id="saved">¥0</b><span>浮いた資金</span></div>
+      <div class="pn ro"><div class="en">NOT SMOKED</div><b id="notSmoked">0</b><span>吸わなかった本数</span></div>
+      <div class="pn ro"><div class="en">LIFE</div><b id="life">0分</b><span>取り戻した寿命（1本で約11分という説）</span></div>
+      <div class="pn ro"><div class="en">ELAPSED</div><b id="elapsed">-</b><span>作戦経過時間</span></div>
     </div>
     <p id="buyable"></p>
   </div>
 </section>
 
-<section class="band" id="sos">
-  <div class="wrap">
-    <h2>吸いたくなったら、ここを押す</h2>
-    <p class="lead">吸いたい波はだいたい3〜5分で引いていく。そのあいだ手と頭をふさいでおこう。</p>
-    <div class="btns">
-      <button class="hot" id="sosBtn">深呼吸する<small>4-7-8呼吸を3回、約1分</small></button>
-      <button id="gameBtn">タバコを潰す<small>20秒のミニゲーム</small></button>
-      <button id="gachaBtn">おみくじを引く<small>今日の禁煙運</small></button>
-    </div>
-    <div class="score">
-      <div><b id="wins">0</b><span>誘惑に勝った回数</span></div>
-      <div><b id="best">0</b><span>タバコ潰しのハイスコア</span></div>
+<div class="hz red"></div>
+<section class="band" id="emg">
+  <div class="wrap emg">
+    <button id="sosBtn"><span class="k">緊急</span><small>吸いたくなったら押す</small></button>
+    <div class="side">
+      <div><div class="en" style="color:var(--red)">EMERGENCY PROTOCOL</div><h2 class="ttl">誘惑、接近中</h2>
+      <p class="lead" style="margin-bottom:6px">吸いたい波は3〜5分で引いていく。そのあいだ手と頭をふさいでおこう。</p></div>
+      <button id="gameBtn">誘惑殲滅戦<small>20 SEC MINI GAME</small></button>
+      <button id="judgeBtn">三系統判定システムに喫煙を申請する<small>REQUEST FOR APPROVAL</small></button>
+      <div class="cnt"><div><b id="wins">0</b><span>誘惑に勝った回数</span></div><div><b id="best">0</b><span>殲滅戦ハイスコア</span></div></div>
     </div>
   </div>
 </section>
+<div class="hz red"></div>
 
 <section class="band">
   <div class="wrap">
-    <h2>体はもう回復を始めている</h2>
-    <p class="lead">禁煙を始めてからの時間で、目安の回復段階まで何％来たか。</p>
-    <div class="steps" id="milestones"></div>
+    <div class="en">RECOVERY SEQUENCE</div>
+    <h2 class="ttl">身体回復シークエンス</h2>
+    <p class="lead">禁煙開始からの時間で、回復の目安となる段階まで何％来たか。</p>
+    <div class="rec" id="rec"></div>
   </div>
 </section>
 
-<section class="band" id="set">
+<section class="band" style="border-top:1px solid var(--line)">
   <div class="wrap">
     <details>
-      <summary>設定</summary>
+      <summary>作戦設定</summary>
       <div class="form">
-        <label for="inStart">禁煙を始めた日時<input type="datetime-local" id="inStart"></label>
+        <label for="inStart">禁煙開始日時<input type="datetime-local" id="inStart"></label>
         <label for="inPerDay">1日に吸っていた本数<input type="number" id="inPerDay" min="1" value="20"></label>
         <label for="inPrice">1箱の値段（円）<input type="number" id="inPrice" min="1" value="600"></label>
         <label for="inPerPack">1箱の本数<input type="number" id="inPerPack" min="1" value="20"></label>
       </div>
-      <div class="row"><button class="hot" id="saveBtn">保存</button><button id="resetBtn">記録をリセット</button></div>
+      <div class="row"><button class="go" style="width:auto;margin:0" id="saveBtn">保存</button><button id="resetBtn">開始日時を 12.12 06:00 に戻す</button></div>
     </details>
   </div>
 </section>
 
-<footer class="band">煙は、この画面の中だけで十分。隠しコマンドもいくつかあります。</footer>
+<div class="hz"></div>
+<footer class="band">煙は、この画面の中だけで十分だ。隠しコマンドもいくつかある。</footer>
 
 <div class="modal" id="sosModal">
-  <div class="box">
+  <div class="box pn">
     <button class="x" data-close aria-label="閉じる">×</button>
-    <h3>4-7-8呼吸</h3>
-    <div class="orb" id="orb"><span id="count"></span></div>
+    <div class="en" style="color:var(--red)">BREATH SYNC SEQUENCE</div>
+    <h3>呼吸同調、開始</h3>
+    <div class="hex" id="hex"><svg viewBox="0 0 100 100"><polygon points="50,3 91,26.5 91,73.5 50,97 9,73.5 9,26.5" fill="#ff8a0033" stroke="#ff8a00" stroke-width="3"/><polygon points="50,20 76,35 76,65 50,80 24,65 24,35" fill="none" stroke="#ff8a00" stroke-width="1.5"/></svg></div>
     <div id="phase">準備</div>
+    <div id="sync">SYNC 0.0%</div>
     <div id="quote"></div>
   </div>
 </div>
 
 <div class="modal" id="gameModal">
-  <div class="box">
+  <div class="box pn">
     <button class="x" data-close aria-label="閉じる">×</button>
-    <h3>タバコ潰し</h3>
+    <div class="en">ANNIHILATION</div>
+    <h3>誘惑殲滅戦</h3>
     <div class="hud"><span>SCORE <span id="score">0</span></span><span id="gtime">20.000</span></div>
     <div id="game"></div>
-    <p>落ちてくるタバコをタップで潰す。雲（きれいな空気）を潰すとマイナス3点。</p>
-    <button class="go" id="startGame">スタート</button>
+    <p>落ちてくるタバコをタップで撃破。緑の六角形（肺）を撃つとマイナス3点。</p>
+    <button class="go" id="startGame">作戦開始</button>
+  </div>
+</div>
+
+<div class="modal" id="judgeModal">
+  <div class="box pn">
+    <button class="x" data-close aria-label="閉じる">×</button>
+    <div class="en">REQUEST FOR APPROVAL</div>
+    <h3>喫煙申請、審議中</h3>
+    <div class="judges" id="judges"></div>
+    <div id="verdict"></div>
   </div>
 </div>
 
@@ -245,11 +272,14 @@ footer{background:var(--ink);color:#b9c6ce;text-align:center;font-size:14px}
 
 <script>
 {
+  const START0 = new Date('2026-12-12T06:00:00+09:00').getTime();
   const TARGET = new Date('2026-12-26T06:00:00+09:00').getTime();
+  const DAY = 86400e3;
   const $ = id => document.getElementById(id);
   const pad = (n, l = 2) => String(n).padStart(l, '0');
-  const KEY = 'nosmoke-v1';
-  const state = Object.assign({ start: Date.now(), perDay: 20, price: 600, perPack: 20, wins: 0, best: 0, done: false },
+  const KEY = 'nosmoke-v2';
+  const old = JSON.parse(localStorage.getItem('nosmoke-v1') || '{}');
+  const state = Object.assign({ start: START0, perDay: old.perDay || 20, price: old.price || 600, perPack: old.perPack || 20, wins: old.wins || 0, best: old.best || 0, done: false },
     JSON.parse(localStorage.getItem(KEY) || '{}'));
   const save = () => localStorage.setItem(KEY, JSON.stringify(state));
   save();
@@ -260,12 +290,29 @@ footer{background:var(--ink);color:#b9c6ce;text-align:center;font-size:14px}
   };
   const progress = () => Math.min(1, Math.max(0, (Date.now() - state.start) / Math.max(1, TARGET - state.start)));
 
-  // ---- timer markup ----
-  const UNITS = [['d', 2, '日'], ['h', 2, '時間'], ['m', 2, '分'], ['s', 2, '秒'], ['ms', 3, 'ミリ秒']];
-  $('timer').innerHTML = UNITS.map(([k, n, l]) =>
-    `<div class="u ${k}"><b>${Array.from({ length: n }, (_, i) => `<span class="dg" id="${k}${i}">0</span>`).join('')}</b><i>${l}</i></div>`).join('');
-  const digits = UNITS.map(([k, n]) => Array.from({ length: n }, (_, i) => $(k + i)));
-  const setU = (i, v) => { const s = pad(v, UNITS[i][1]), ds = digits[i]; for (let j = 0; j < ds.length; j++) if (ds[j].textContent !== s[j]) ds[j].textContent = s[j]; };
+  // ---- seven-segment timer ----
+  const H = y => `10,${y} 15,${y - 5} 45,${y - 5} 50,${y} 45,${y + 5} 15,${y + 5}`;
+  const V = (x, a, b) => `${x},${a} ${x + 5},${a + 5} ${x + 5},${b - 5} ${x},${b} ${x - 5},${b - 5} ${x - 5},${a + 5}`;
+  const SEGS = [H(8), V(52, 10, 49), V(52, 51, 90), H(92), V(8, 51, 90), V(8, 10, 49), H(50)]; // a b c d e f g
+  const MAP = ['1111110', '0110000', '1101101', '1111001', '0110011', '1011011', '1011111', '1110000', '1111111', '1111011'];
+  const digitSvg = () => `<svg viewBox="0 0 60 100">${SEGS.map(p => `<polygon points="${p}"/>`).join('')}</svg>`;
+  const UNITS = [['d', 2, 'DAY'], ['h', 2, 'HOUR'], ['m', 2, 'MIN'], ['s', 2, 'SEC'], ['ms', 3, 'MSEC']];
+  $('timer').innerHTML = UNITS.map(([k, n, l], i) =>
+    (i ? '<div class="colon"><i></i><i></i></div>' : '') +
+    `<div class="grp ${k}"><div class="dgs">${Array.from({ length: n }, digitSvg).join('')}</div><span class="en">${l}</span></div>`).join('');
+  const digits = [...document.querySelectorAll('.dgs svg')].map(svg => ({ polys: [...svg.children], v: -1 }));
+  function setDigits(str) {
+    for (let i = 0; i < digits.length; i++) {
+      const d = digits[i], v = +str[i];
+      if (d.v === v) continue;
+      d.v = v; const m = MAP[v];
+      for (let j = 0; j < 7; j++) d.polys[j].classList.toggle('on', m[j] === '1');
+    }
+  }
+
+  // ---- gauge ----
+  $('gauge').innerHTML = Array.from({ length: 14 }, () => '<div class="cell"><i></i></div>').join('');
+  const cells = [...document.querySelectorAll('.cell i')];
 
   // ---- settings ----
   const toLocal = ts => { const d = new Date(ts); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
@@ -275,201 +322,159 @@ footer{background:var(--ink);color:#b9c6ce;text-align:center;font-size:14px}
     const s = new Date($('inStart').value).getTime();
     if (!isNaN(s)) state.start = Math.min(s, Date.now());
     state.perDay = +$('inPerDay').value || 20; state.price = +$('inPrice').value || 600; state.perPack = +$('inPerPack').value || 20;
-    save(); loadForm(); renderSteps(true); toast('保存しました');
+    save(); loadForm(); renderRec(true); toast('作戦設定を更新した');
   };
-  $('resetBtn').onclick = () => {
-    if (!confirm('記録をリセットしますか？（開始日時が今になります）')) return;
-    Object.assign(state, { start: Date.now(), wins: 0, best: 0, done: false }); save(); loadForm(); renderSteps(true);
-    toast('リセットしました。今日からまた一歩ずつ。');
-  };
+  $('resetBtn').onclick = () => { state.start = START0; save(); loadForm(); renderRec(true); toast('開始日時を 12.12 06:00 に戻した'); };
 
-  // ---- milestones ----
-  const STEPS = [
+  // ---- recovery sequence ----
+  const REC = [
     [20 * 60e3, '20分', '血圧と脈拍が正常値に近づく'],
     [8 * 3600e3, '8時間', '血中の一酸化炭素が減り、酸素濃度が正常に'],
-    [24 * 3600e3, '1日', '心臓発作のリスクが下がり始める'],
-    [48 * 3600e3, '2日', '味覚と嗅覚が戻り始める'],
-    [72 * 3600e3, '3日', '気管支がゆるみ呼吸がラクに。ニコチンが体から抜ける'],
-    [7 * 86400e3, '1週間', '禁断症状のピークを越える'],
-    [14 * 86400e3, '2週間', '血液の流れと肺の働きが良くなり始める'],
-    [30 * 86400e3, '1か月', '咳や息切れが減ってくる'],
+    [DAY, '1日', '心臓発作のリスクが下がり始める'],
+    [2 * DAY, '2日', '味覚と嗅覚が戻り始める'],
+    [3 * DAY, '3日', '気管支がゆるみ呼吸がラクに。ニコチンが体から抜ける'],
+    [7 * DAY, '1週間', '禁断症状のピークを越える'],
+    [14 * DAY, '2週間', '血液の流れと肺の働きが良くなり始める'],
+    [30 * DAY, '1か月', '咳や息切れが減ってくる'],
   ];
   let doneN = -1;
-  function renderSteps(force) {
-    const el = Date.now() - state.start;
-    const n = STEPS.filter(s => el >= s[0]).length;
-    if (!force && doneN >= 0 && n > doneN) toast('達成：' + STEPS[n - 1][2]);
+  function renderRec(force) {
+    const el = Math.max(0, Date.now() - state.start);
+    const n = REC.filter(r => el >= r[0]).length;
+    if (!force && doneN >= 0 && n > doneN) toast('回復段階、到達：' + REC[n - 1][2]);
     doneN = n;
-    $('milestones').innerHTML = STEPS.map(([t, l, d]) => {
-      const p = Math.min(100, el / t * 100);
-      return `<div class="step ${p >= 100 ? 'done' : ''}"><span class="t">${l}</span><div class="bar"><i style="width:${p.toFixed(1)}%"></i></div><p>${d}${p < 100 ? `（${p.toFixed(0)}%）` : ''}</p></div>`;
+    $('rec').innerHTML = REC.map(([t, l, d], i) => {
+      const p = Math.min(100, el / t * 100), cls = p >= 100 ? 'done' : i === n ? 'now' : '';
+      const st = p >= 100 ? 'COMPLETE' : i === n ? `IN PROGRESS ${p.toFixed(1)}%` : 'STANDBY';
+      return `<div class="rw ${cls}"><span class="t">${l}</span><p>${d}</p><span class="st">${st}</span><div class="bar2"><i style="width:${p.toFixed(1)}%"></i></div></div>`;
     }).join('');
   }
-  renderSteps(true);
+  renderRec(true);
 
-  // ---- sky / scene ----
-  const mix = (a, b, t) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
-  function paintSky(p) {
-    const e = p * p * (3 - 2 * p);
-    const hero = $('hero');
-    hero.style.setProperty('--skyTop', mix('8e979c', '1f9be4', e));
-    hero.style.setProperty('--skyBot', mix('c7cac6', 'ffd9a8', e));
-    $('sun').setAttribute('cy', 900 - e * 560);
-    $('far').setAttribute('fill', mix('7f8f99', '5d8fae', e));
+  // ---- title card ----
+  const KAN = ['', '壱', '弐', '参', '四', '伍', '六', '七', '八', '九'];
+  const kanji = n => n < 10 ? KAN[n] : '拾' + KAN[n - 10];
+  const SUBS = ['最後の一服', 'ニコチン、抜けゆく', '三日目の壁', '珈琲の香り', '宴、襲来', '手持ち無沙汰', '静かな勝利', '味が、わかる',
+    '呼吸の価値', '誘惑、再び', '浮いた金の行方', '吸わない人', '前夜', '夜明け、そして'];
+  function showCard(mode) {
+    const el = Date.now() - state.start, c = $('card');
+    if (mode === 'end' || Date.now() >= TARGET) {
+      $('cardEp').textContent = '最終日'; $('cardSub').textContent = '作戦、完了。'; $('cardEn').textContent = 'MISSION COMPLETE';
+    } else {
+      const d = Math.max(1, Math.min(14, Math.floor(el / DAY) + 1));
+      $('cardEp').textContent = '第' + kanji(d) + '日'; $('cardSub').textContent = SUBS[d - 1]; $('cardEn').textContent = `DAY ${pad(d)} / 14`;
+    }
+    c.classList.remove('hide');
+    clearTimeout(showCard.t); showCard.t = setTimeout(() => c.classList.add('hide'), mode === 'end' ? 6000 : 2400);
   }
+  $('card').onclick = () => $('card').classList.add('hide');
+  showCard();
 
-  // ---- cigarette burn ----
-  const PAPER0 = 214, LEN = 786;
-  let tipX = 1000;
-  function burn(p) {
-    tipX = PAPER0 + LEN * (1 - p);
-    const ashW = p >= 1 ? 0 : 26, emW = p >= 1 ? 0 : 14;
-    $('paper').setAttribute('width', Math.max(0, tipX - PAPER0 - ashW - emW));
-    $('ash').setAttribute('x', tipX - ashW - emW); $('ash').setAttribute('width', ashW);
-    $('ember').setAttribute('x', tipX - emW); $('ember').setAttribute('width', emW);
-    $('shadow').setAttribute('rx', tipX / 2); $('shadow').setAttribute('cx', tipX / 2);
-  }
-
-  // ---- stats ----
-  const BUYS = [[130, 'コンビニのコーヒー'], [600, 'ラーメン1杯'], [1900, '映画1本'], [5000, 'ちょっといい焼肉'], [12000, 'サウナ付きホテル1泊'], [50000, '新しいゲーム機']];
-  const dur = ms => { const d = Math.floor(ms / 86400e3); return (d ? d + '日' : '') + pad(Math.floor(ms / 3600e3) % 24) + ':' + pad(Math.floor(ms / 60e3) % 60) + ':' + pad(Math.floor(ms / 1e3) % 60); };
-
+  // ---- main loop ----
+  const BUYS = [[130, 'コンビニの珈琲'], [600, 'ラーメン1杯'], [1900, '映画1本'], [5000, 'ちょっといい焼肉'], [12000, 'サウナ付きホテル1泊'], [50000, '新しいゲーム機']];
+  const dur = ms => { const d = Math.floor(ms / DAY); return (d ? d + 'D ' : '') + pad(Math.floor(ms / 3600e3) % 24) + ':' + pad(Math.floor(ms / 60e3) % 60) + ':' + pad(Math.floor(ms / 1e3) % 60) + '.' + pad(ms % 1000, 3); };
+  const jst = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   let lastSec = -1, finished = false;
   function tick() {
     const now = Date.now(), left = Math.max(0, TARGET - now);
-    setU(0, Math.floor(left / 86400e3)); setU(1, Math.floor(left / 3600e3) % 24); setU(2, Math.floor(left / 60e3) % 60);
-    setU(3, Math.floor(left / 1e3) % 60); setU(4, left % 1000);
-    $('rest').textContent = '残り ' + left.toLocaleString('ja-JP') + ' ミリ秒';
-    const p = progress();
-    burn(p);
-    $('pct').textContent = '燃えた割合 ' + (p * 100).toFixed(6) + '%';
-
-    const el = Math.max(0, now - state.start), cigs = el / 86400e3 * state.perDay, yen = cigs * state.price / state.perPack;
+    setDigits(pad(Math.min(99, Math.floor(left / DAY))) + pad(Math.floor(left / 3600e3) % 24) + pad(Math.floor(left / 60e3) % 60) + pad(Math.floor(left / 1e3) % 60) + pad(left % 1000, 3));
+    $('rest').textContent = 'REMAINING ' + left.toLocaleString('en-US') + ' MS';
+    const p = progress(), days = p * 14;
+    for (let i = 0; i < 14; i++) cells[i].style.width = Math.min(1, Math.max(0, days - i)) * 100 + '%';
+    $('pct').textContent = (p * 100).toFixed(6) + '%';
+    const el = Math.max(0, now - state.start), cigs = el / DAY * state.perDay, yen = cigs * state.price / state.perPack;
     $('saved').textContent = '¥' + yen.toLocaleString('ja-JP', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
     $('notSmoked').textContent = cigs.toFixed(4) + '本';
     $('elapsed').textContent = dur(el);
+    $('clock').textContent = jst.format(now) + '.' + pad(now % 1000, 3);
 
     const sec = Math.floor(now / 1000);
     if (sec !== lastSec) {
       lastSec = sec;
-      paintSky(p);
       const life = Math.floor(cigs * 11);
       $('life').textContent = life >= 60 ? Math.floor(life / 60) + '時間' + (life % 60) + '分' : life + '分';
       const can = BUYS.filter(b => yen >= b[0]).pop();
-      $('buyable').innerHTML = can ? `浮いたお金で <em>${can[1]}</em> が買える。` : 'まずはコンビニのコーヒー1杯分を目指そう。';
-      $('startLabel').textContent = '開始 ' + new Date(state.start).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      $('buyable').innerHTML = can ? `資金転用可能：<em>${can[1]}</em>` : '資金転用可能：まだ無し';
       $('wins').textContent = state.wins; $('best').textContent = state.best;
-      if (sec % 30 === 0) renderSteps();
+      $('phaseTag').textContent = left < DAY ? '最終段階' : p >= .5 ? '第二段階' : '第一段階';
+      if (sec % 30 === 0) renderRec();
     }
     if (left === 0 && !finished) finish();
     requestAnimationFrame(tick);
   }
   function finish() {
     finished = true;
-    $('title').textContent = '禁煙、達成。おめでとう！';
-    if (!state.done) { state.done = true; save(); }
+    $('title').textContent = '禁煙、完遂。';
+    const t = $('stTag'); t.textContent = '作戦完了'; t.classList.remove('blink'); t.style.background = 'var(--grn)'; t.style.color = '#000';
+    if (!state.done) { state.done = true; save(); showCard('end'); }
     confetti(6000);
-  }
-
-  // ---- smoke from the ember (wave it away with the pointer) ----
-  const sc = $('smoke'), sx = sc.getContext('2d'), hero = $('hero');
-  let W = 0, H = 0;
-  const mouse = { x: -999, y: -999 };
-  function resize() {
-    W = sc.width = hero.clientWidth; H = sc.height = hero.clientHeight;
-    $('confetti').width = innerWidth; $('confetti').height = innerHeight;
-  }
-  resize(); addEventListener('resize', resize);
-  hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
-  hero.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; });
-  const puffs = [];
-  function emitter() {
-    const svg = $('cigsvg').getBoundingClientRect(), hr = hero.getBoundingClientRect();
-    return { x: svg.left - hr.left + tipX / 1000 * svg.width, y: svg.top - hr.top + 12 / 90 * svg.height };
-  }
-  function drawSmoke() {
-    sx.clearRect(0, 0, W, H);
-    if (!finished && puffs.length < 140 && Math.random() < .5) {
-      const e = emitter();
-      puffs.push({ x: e.x, y: e.y, vx: (Math.random() - .5) * .3, vy: -.6 - Math.random() * .5, r: 4, a: .5, w: Math.random() * 6 });
-    }
-    for (let i = puffs.length - 1; i >= 0; i--) {
-      const p = puffs[i];
-      const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
-      if (d2 < 14000) { const f = 2.2 / Math.sqrt(d2 + 1); p.vx += dx * f * .4; p.vy += dy * f * .4; p.a *= .9; }
-      p.w += .03; p.vx = p.vx * .97 + Math.sin(p.w) * .03; p.vy *= .99;
-      p.x += p.vx; p.y += p.vy; p.r += .35; p.a *= .992;
-      if (p.a < .01 || p.y < -100) { puffs.splice(i, 1); continue; }
-      sx.globalAlpha = p.a; sx.fillStyle = '#ffffff';
-      sx.beginPath(); sx.arc(p.x, p.y, p.r, 0, 7); sx.fill();
-    }
-    sx.globalAlpha = 1;
-    requestAnimationFrame(drawSmoke);
   }
 
   // ---- confetti ----
   function confetti(duration = 3000) {
-    const c = $('confetti'), x = c.getContext('2d'), w = c.width, h = c.height;
-    const colors = ['#ff3d1f', '#1f9be4', '#ffd27a', '#10202b', '#ffffff', '#e8913a'];
-    const ps = Array.from({ length: 200 }, () => ({ x: Math.random() * w, y: -20 - Math.random() * h, s: 6 + Math.random() * 8,
-      vy: 2 + Math.random() * 3, vx: (Math.random() - .5) * 2, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: colors[Math.random() * 6 | 0] }));
+    const c = $('confetti'), x = c.getContext('2d');
+    const w = c.width = innerWidth, h = c.height = innerHeight;
+    const colors = ['#ff8a00', '#e8001c', '#f4f1ea', '#39ff7a'];
+    const ps = Array.from({ length: 180 }, () => ({ x: Math.random() * w, y: -20 - Math.random() * h, s: 6 + Math.random() * 8,
+      vy: 2 + Math.random() * 3, vx: (Math.random() - .5) * 2, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: colors[Math.random() * 4 | 0] }));
     const end = Date.now() + duration;
     (function frame() {
       x.clearRect(0, 0, w, h);
       for (const p of ps) {
         p.x += p.vx; p.y += p.vy; p.r += p.vr;
         if (p.y > h + 20 && Date.now() < end) { p.y = -20; p.x = Math.random() * w; }
-        x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66); x.restore();
+        x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore();
       }
       if (Date.now() < end || ps.some(p => p.y < h + 20)) requestAnimationFrame(frame); else x.clearRect(0, 0, w, h);
     })();
   }
 
   // ---- modals ----
+  let judgeT = [];
   const openM = id => $(id).classList.add('open');
-  function closeM(m) { m.classList.remove('open'); if (m.id === 'sosModal') stopBreath(); if (m.id === 'gameModal') stopGame(); }
+  function closeM(m) { m.classList.remove('open'); if (m.id === 'sosModal') stopBreath(); if (m.id === 'gameModal') stopGame(); if (m.id === 'judgeModal') judgeT.forEach(clearTimeout); }
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.hasAttribute('data-close')) closeM(m); }));
   addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal.open').forEach(closeM); });
 
-  // ---- breathing ----
+  // ---- breath sync ----
   const QUOTES = [
-    '吸いたい波は3〜5分で引く。この呼吸が終わる頃には弱まっているはず。',
-    'その1本は「ストレス解消」じゃなく「ニコチン切れの解消」なだけ。',
-    'ここで吸ったら、上のカウンターがもったいなさすぎる。',
-    '水を一杯飲もう。歯みがきもよく効く。',
-    '未来の自分から「あのとき我慢してくれてありがとう」。',
-    '「1本だけ」は存在しない。',
-    'あなたはもう、吸わない人です。',
+    '吸いたい波は3〜5分で引く。この同調が終わる頃には弱まっているはずだ。',
+    'その1本は「ストレス解消」ではない。「ニコチン切れの解消」にすぎない。',
+    'ここで吸えば、上のカウンターが無駄になる。',
+    '水を一杯飲め。歯みがきも有効だ。',
+    '未来の自分から「あのとき耐えてくれて、ありがとう」。',
+    '「1本だけ」は、存在しない。',
+    '一番強いのは、吸わなかった今日の自分だ。',
   ];
   let bt = [];
   const stopBreath = () => { bt.forEach(clearTimeout); bt.forEach(clearInterval); bt = []; };
   $('sosBtn').onclick = () => {
     openM('sosModal'); stopBreath();
     $('quote').textContent = QUOTES[Math.random() * QUOTES.length | 0];
-    const orb = $('orb'), phase = $('phase'), count = $('count');
-    const seq = [['鼻から吸って', 4, 1], ['止めて', 7, 1], ['口から吐いて', 8, .45]];
-    let cyc = 0;
-    orb.style.transitionDuration = '0s'; orb.style.transform = 'scale(.45)'; phase.textContent = '準備'; count.textContent = '';
+    const hex = $('hex'), phase = $('phase'), sync = $('sync');
+    const seq = [['鼻から、吸え', 4, 1], ['止めろ', 7, 1], ['口から、吐け', 8, .45]];
+    const TOTAL = 19 * 3; let cyc = 0, done = 0;
+    hex.style.transitionDuration = '0s'; hex.style.transform = 'scale(.45)'; phase.textContent = '準備'; sync.textContent = 'SYNC 0.0%';
     function step(i) {
       if (i >= seq.length) {
         if (++cyc < 3) return step(0);
-        phase.textContent = 'よく耐えた！'; count.textContent = '';
+        phase.textContent = '同調完了。よく耐えた。'; sync.textContent = 'SYNC 100.0%';
         state.wins++; save(); $('wins').textContent = state.wins;
-        toast('誘惑に勝った。通算 ' + state.wins + ' 勝'); confetti(1500); return;
+        toast('誘惑を撃退。通算 ' + state.wins + ' 勝'); confetti(1500); return;
       }
       const [l, s, sc] = seq[i];
-      phase.textContent = `${l}（${cyc + 1}/3）`;
-      orb.style.transitionDuration = s + 's'; orb.style.transform = `scale(${sc})`;
-      let n = s; count.textContent = n;
-      const iv = setInterval(() => { n--; count.textContent = n > 0 ? n : ''; }, 1000); bt.push(iv);
+      phase.textContent = `${l}　${s}`;
+      hex.style.transitionDuration = s + 's'; hex.style.transform = `scale(${sc})`;
+      let n = s;
+      const iv = setInterval(() => { n--; done++; phase.textContent = n > 0 ? `${l}　${n}` : l; sync.textContent = `SYNC ${(done / TOTAL * 100).toFixed(1)}%`; }, 1000); bt.push(iv);
       bt.push(setTimeout(() => { clearInterval(iv); step(i + 1); }, s * 1000));
     }
     bt.push(setTimeout(() => step(0), 800));
   };
 
   // ---- game ----
-  const CIG = '<svg viewBox="0 0 64 64"><g transform="rotate(-35 32 32)"><rect x="6" y="27" width="14" height="10" rx="2" fill="#e8913a"/><rect x="20" y="27" width="32" height="10" fill="#fff" stroke="#10202b" stroke-width="1.5"/><rect x="52" y="27" width="6" height="10" rx="3" fill="#ff3d1f"/></g></svg>';
-  const CLOUD = '<svg viewBox="0 0 64 64"><path d="M10 44a10 10 0 0 1 8-16a15 15 0 0 1 28-2a10 10 0 0 1 8 18z" fill="#fff" stroke="#10202b" stroke-width="1.5"/></svg>';
+  const CIG = '<svg viewBox="0 0 64 64"><g transform="rotate(-35 32 32)" fill="none" stroke-width="2.5"><rect x="6" y="26" width="14" height="12" stroke="#ff8a00" fill="#ff8a0040"/><rect x="20" y="26" width="32" height="12" stroke="#f4f1ea"/><rect x="52" y="26" width="6" height="12" fill="#e8001c" stroke="#e8001c"/></g></svg>';
+  const LUNG = '<svg viewBox="0 0 64 64"><polygon points="32,6 55,19 55,45 32,58 9,45 9,19" fill="#39ff7a30" stroke="#39ff7a" stroke-width="3"/><text x="32" y="40" text-anchor="middle" font-size="20" font-weight="900" fill="#39ff7a">肺</text></svg>';
   let game = null;
   function stopGame() { if (game) { cancelAnimationFrame(game.raf); game.items.forEach(i => i.el.remove()); game = null; } $('startGame').disabled = false; }
   $('gameBtn').onclick = () => { openM('gameModal'); $('score').textContent = 0; $('gtime').textContent = '20.000'; };
@@ -479,12 +484,13 @@ footer{background:var(--ink);color:#b9c6ce;text-align:center;font-size:14px}
     const g = game = { items: [], score: 0, end: performance.now() + 20000, next: 0, raf: 0 };
     function spawn(t) {
       const good = Math.random() < .2;
-      const el = document.createElement('div'); el.className = 'fall'; el.innerHTML = good ? CLOUD : CIG;
+      const el = document.createElement('div'); el.className = 'fall'; el.innerHTML = good ? LUNG : CIG;
       const it = { el, x: Math.random() * (area.clientWidth - 64), y: -64, v: 1.5 + Math.random() * 2 + (20000 - (g.end - t)) / 6000, good, rot: Math.random() * 360 };
       el.addEventListener('pointerdown', e => {
         e.preventDefault(); if (game !== g) return;
         g.score = Math.max(0, g.score + (good ? -3 : 1)); $('score').textContent = g.score;
-        const pop = document.createElement('div'); pop.className = 'pop'; pop.textContent = good ? '-3 空気は大事' : '+1';
+        const pop = document.createElement('div'); pop.className = 'pop'; pop.textContent = good ? '-3 肺を撃つな' : '+1 撃破';
+        if (good) pop.style.color = 'var(--red)';
         pop.style.left = it.x + 'px'; pop.style.top = it.y + 'px'; area.appendChild(pop); setTimeout(() => pop.remove(), 700);
         if (good) { area.classList.add('shake'); setTimeout(() => area.classList.remove('shake'), 400); }
         el.remove(); g.items = g.items.filter(i => i !== it);
@@ -501,45 +507,43 @@ footer{background:var(--ink);color:#b9c6ce;text-align:center;font-size:14px}
       if (left <= 0) {
         const s = g.score, best = s > state.best;
         if (best) { state.best = s; save(); $('best').textContent = s; confetti(2000); }
-        stopGame(); toast(`${s} 本潰した` + (best ? '。ハイスコア更新！' : ''), 3500); return;
+        stopGame(); toast(`撃破数 ${s}` + (best ? '。ハイスコア更新。' : ''), 3500); return;
       }
       g.raf = requestAnimationFrame(loop);
     }
     g.raf = requestAnimationFrame(loop);
   };
 
-  // ---- omikuji ----
-  const KUJI = [
-    ['大吉', '誘惑ゼロの日。浮いたお金でおいしいものを。'], ['中吉', '空気がいつもよりおいしく感じるはず。'],
-    ['小吉', '吸いたくなったらガムを噛め。'], ['吉', 'コーヒーの香りがよくわかる日。'],
-    ['末吉', '飲み会に注意。ノンアルで乗り切れ。'], ['凶', 'ただし禁煙中のあなたに凶はない。実質大吉。'],
-    ['禁煙吉', '12月26日の朝、人生でいちばんの深呼吸ができるでしょう。'],
-  ];
-  $('gachaBtn').onclick = () => { const [k, v] = KUJI[Math.random() * KUJI.length | 0]; toast(`【${k}】${v}`, 4200); if (k === '大吉' || k === '禁煙吉') confetti(1200); };
+  // ---- three-system judgment (always denied) ----
+  const REASONS = ['否決', '否決', '否決', '否決', '断固否決', '却下'];
+  const VERDICTS = ['喫煙申請は、全会一致で否決された。', '三系統すべてが否決。諦めて水を飲め。', '審議の結果、否決。浮いた資金は守られた。'];
+  $('judgeBtn').onclick = () => {
+    openM('judgeModal'); judgeT.forEach(clearTimeout); judgeT = [];
+    const names = ['壱号', '弐号', '参号'];
+    $('judges').innerHTML = names.map((n, i) => `<div class="jd" id="jd${i}"><small>SYSTEM ${n}</small><span class="blink">審議中</span></div>`).join('');
+    $('verdict').textContent = '';
+    names.forEach((n, i) => judgeT.push(setTimeout(() => {
+      const el = $('jd' + i); el.classList.add('no');
+      el.innerHTML = `<small style="color:#fff">SYSTEM ${n}</small>${REASONS[Math.random() * REASONS.length | 0]}`;
+    }, 900 + i * 900)));
+    judgeT.push(setTimeout(() => { $('verdict').textContent = VERDICTS[Math.random() * VERDICTS.length | 0]; }, 3600));
+  };
 
-  // ---- easter eggs: type "smoke" / Konami / tap the cigarette 5 times ----
+  // ---- easter eggs: type "smoke" / Konami / click the gauge 5 times ----
   const KONAMI = 'ArrowUpArrowUpArrowDownArrowDownArrowLeftArrowRightArrowLeftArrowRightba';
   let buf = '', kbuf = '', taps = 0;
   addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') return;
     buf = (buf + e.key.toLowerCase()).slice(-10); kbuf = (kbuf + e.key).slice(-KONAMI.length);
     if (buf.endsWith('smoke') || buf.endsWith('tabako')) {
-      document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 400);
-      toast('火災報知器が作動しました。ここは禁煙エリアです。');
-      for (const p of puffs) { p.vy -= 5; p.vx += (Math.random() - .5) * 8; }
+      const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+      setTimeout(() => f.classList.remove('on'), 1600);
     }
-    if (kbuf === KONAMI) { toast('ゴールの朝を先取り。'); paintSky(1); confetti(4000); setTimeout(() => paintSky(progress()), 5000); }
+    if (kbuf === KONAMI) { showCard('end'); confetti(5000); }
   });
-  $('cig').addEventListener('click', () => {
-    if (++taps < 5) return; taps = 0;
-    toast('消火。最後の1本はあなたが消した。');
-    $('ember').animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 0 }, { opacity: 1 }], 2500);
-    puffs.length = 0;
-  });
+  $('gauge').addEventListener('click', () => { if (++taps >= 5) { taps = 0; showCard(); } });
 
-  paintSky(progress());
   requestAnimationFrame(tick);
-  drawSmoke();
 }
 </script>
 </body>
