@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>禁煙カウントダウン 🚭</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚭</text></svg>">
+<style>
+  :root {
+    --bg: #0b0f14; --panel: #121922; --line: #1f2a37; --text: #e6edf3; --muted: #8b98a5;
+    --accent: #3ddc97; --warn: #ff6b6b; --gold: #ffd166;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; }
+  #smoke { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  main { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: clamp(20px, 4vw, 28px); margin: 0 0 4px; letter-spacing: .05em; }
+  .sub { color: var(--muted); margin: 0 0 28px; font-size: 14px; }
+  .card { background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line);
+    border-radius: 16px; padding: 20px; margin-bottom: 18px; backdrop-filter: blur(4px); }
+  .card h2 { font-size: 15px; margin: 0 0 14px; color: var(--muted); font-weight: 600; letter-spacing: .08em; }
+
+  /* timer */
+  .timer { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 6px 4px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .unit { display: flex; flex-direction: column; align-items: center; }
+  .num { font-size: clamp(34px, 9vw, 76px); font-weight: 700; line-height: 1; }
+  .num.ms { color: var(--accent); font-size: clamp(26px, 6.5vw, 54px); }
+  .lbl { font-size: 11px; color: var(--muted); margin-top: 6px; letter-spacing: .1em; }
+  .sep { font-size: clamp(28px, 7vw, 60px); color: var(--muted); padding-bottom: 22px; }
+  .total { text-align: center; margin-top: 14px; color: var(--muted); font-size: 13px;
+    font-family: ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; word-break: break-all; }
+  .target { text-align: center; color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  /* cigarette progress */
+  .cig { position: relative; height: 34px; display: flex; margin: 8px 0 6px; }
+  .cig .filter { width: 22%; background: linear-gradient(#e0a458, #c9853a); border-radius: 6px 0 0 6px; }
+  .cig .paper { flex: 1; background: #f4f1ea; position: relative; border-radius: 0 6px 6px 0; overflow: hidden; }
+  .cig .burnt { position: absolute; right: 0; top: 0; bottom: 0; background: #2a2a2a; }
+  .cig .ember { position: absolute; top: 0; bottom: 0; width: 8px;
+    background: radial-gradient(circle, #ffb347, #ff4500 60%, transparent 70%);
+    animation: glow 1.2s ease-in-out infinite alternate; }
+  @keyframes glow { from { filter: brightness(.8);} to { filter: brightness(1.4);} }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .stat { background: #0e141b; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .stat .v { font-size: 24px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .stat .k { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat .v.yen { color: var(--gold); }
+
+  /* buttons */
+  .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: #17212c; color: var(--text);
+    border-radius: 10px; padding: 10px 16px; transition: transform .1s, background .2s; }
+  button:hover { background: #1e2b39; }
+  button:active { transform: scale(.97); }
+  .sos { background: var(--warn); border-color: var(--warn); color: #fff; font-weight: 700; font-size: 17px;
+    padding: 14px 22px; animation: pulse 2s infinite; }
+  .sos:hover { background: #ff5252; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 #ff6b6b80; } 50% { box-shadow: 0 0 0 12px #ff6b6b00; } }
+
+  /* milestones */
+  .ms-list { list-style: none; padding: 0; margin: 0; }
+  .ms-list li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .ms-list li:last-child { border: none; }
+  .ms-list .ic { width: 22px; text-align: center; flex-shrink: 0; }
+  .ms-list .t { color: var(--muted); width: 72px; flex-shrink: 0; }
+  .ms-list li.done .d { color: var(--accent); }
+  .ms-list li:not(.done) { opacity: .55; }
+
+  /* settings */
+  details summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+  .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+  label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  input { font: inherit; background: #0e141b; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+
+  /* modal */
+  .modal { position: fixed; inset: 0; background: #000c; display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .modal.open { display: flex; }
+  .modal .box { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 24px;
+    width: min(560px, 100%); text-align: center; position: relative; }
+  .close { position: absolute; top: 10px; right: 12px; background: none; border: none; font-size: 22px; color: var(--muted); }
+  .breath { width: 180px; height: 180px; border-radius: 50%; margin: 18px auto;
+    background: radial-gradient(circle, #3ddc97aa, #3ddc9722); transform: scale(.5);
+    transition: transform 4s ease-in-out; display: flex; align-items: center; justify-content: center; }
+  .breath span { font-size: 18px; font-weight: 700; transform: scale(1.6); }
+  .phase { font-size: 20px; font-weight: 700; min-height: 30px; }
+  .quote { color: var(--muted); margin-top: 12px; font-size: 14px; min-height: 40px; }
+
+  /* game */
+  #game { position: relative; width: 100%; height: 340px; background: #0e141b; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--line); user-select: none; touch-action: manipulation; }
+  .falling { position: absolute; font-size: 34px; cursor: pointer; will-change: transform; }
+  .pop { position: absolute; font-size: 14px; font-weight: 700; color: var(--accent); pointer-events: none;
+    animation: up .7s forwards; }
+  @keyframes up { to { transform: translateY(-40px); opacity: 0; } }
+  .hud { display: flex; justify-content: space-between; margin-bottom: 8px; font-family: ui-monospace, monospace; }
+
+  /* toast */
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px);
+    background: #1e2b39; border: 1px solid var(--line); padding: 12px 18px; border-radius: 12px; z-index: 60;
+    transition: transform .35s; max-width: 90vw; text-align: center; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* finished */
+  body.finished .num.ms { color: var(--gold); }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 25% { transform: translateX(-6px) rotate(-1deg);} 75% { transform: translateX(6px) rotate(1deg);} }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; }
+</style>
+</head>
+<body>
+<canvas id="smoke"></canvas>
+<canvas id="confetti"></canvas>
+
+<main>
+  <h1>🚭 禁煙チャレンジ</h1>
+  <p class="sub" id="subtitle">ゴールまで、あと少し。煙は画面の中だけで十分。（マウスで煙を払えます）</p>
+
+  <section class="card" id="timerCard">
+    <h2>ゴールまでの残り時間</h2>
+    <div class="timer" id="timer">
+      <div class="unit"><div class="num" id="d">00</div><div class="lbl">日</div></div><div class="sep">:</div>
+      <div class="unit"><div class="num" id="h">00</div><div class="lbl">時間</div></div><div class="sep">:</div>
+      <div class="unit"><div class="num" id="m">00</div><div class="lbl">分</div></div><div class="sep">:</div>
+      <div class="unit"><div class="num" id="s">00</div><div class="lbl">秒</div></div><div class="sep">.</div>
+      <div class="unit"><div class="num ms" id="ms">000</div><div class="lbl">ミリ秒</div></div>
+    </div>
+    <div class="total" id="totalMs">残り 0 ms</div>
+    <div class="target">ゴール：2026年12月26日（土）6:00 JST</div>
+  </section>
+
+  <section class="card">
+    <h2>タバコ型プログレスバー（燃え尽きたらゴール）</h2>
+    <div class="cig" title="これが最後の1本。燃え尽きたら卒業">
+      <div class="filter"></div>
+      <div class="paper"><div class="burnt" id="burnt"></div><div class="ember" id="ember"></div></div>
+    </div>
+    <div class="progress-meta"><span id="startLabel">開始：-</span><span id="pct">0%</span></div>
+  </section>
+
+  <section class="card">
+    <h2>禁煙の成果（リアルタイム）</h2>
+    <div class="stats">
+      <div class="stat"><div class="v" id="elapsed">-</div><div class="k">禁煙継続時間</div></div>
+      <div class="stat"><div class="v yen" id="saved">¥0</div><div class="k">浮いたお金</div></div>
+      <div class="stat"><div class="v" id="notSmoked">0</div><div class="k">吸わなかった本数</div></div>
+      <div class="stat"><div class="v" id="life">0分</div><div class="k">取り戻した寿命（1本≒11分説）</div></div>
+      <div class="stat"><div class="v" id="wins">0</div><div class="k">誘惑に勝った回数</div></div>
+      <div class="stat"><div class="v" id="best">0</div><div class="k">タバコ潰しハイスコア</div></div>
+    </div>
+    <p class="sub" id="buyable" style="margin:14px 0 0"></p>
+  </section>
+
+  <section class="card">
+    <h2>吸いたくなったら</h2>
+    <div class="row">
+      <button class="sos" id="sosBtn">😫 吸いたい！！（押して）</button>
+      <button id="gameBtn">🎮 タバコ潰しゲーム</button>
+      <button id="gachaBtn">🎰 禁煙おみくじ</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>体の回復マイルストーン</h2>
+    <ul class="ms-list" id="milestones"></ul>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>⚙️ 設定（開始日時・本数・値段）</summary>
+      <div class="form">
+        <label>禁煙開始日時<input type="datetime-local" id="inStart"></label>
+        <label>1日に吸っていた本数<input type="number" id="inPerDay" min="1" value="20"></label>
+        <label>1箱の値段（円）<input type="number" id="inPrice" min="1" value="600"></label>
+        <label>1箱の本数<input type="number" id="inPerPack" min="1" value="20"></label>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="saveBtn">保存</button><button id="resetBtn">記録リセット</button></div>
+    </details>
+  </section>
+
+  <footer>隠しコマンドがいくつかあります。探してみて 👀</footer>
+</main>
+
+<!-- SOS modal -->
+<div class="modal" id="sosModal">
+  <div class="box">
+    <button class="close" data-close>×</button>
+    <h3 style="margin:0">深呼吸しよう（4-7-8 呼吸法）</h3>
+    <div class="breath" id="circle"><span id="count"></span></div>
+    <div class="phase" id="phase">準備…</div>
+    <div class="quote" id="quote"></div>
+  </div>
+</div>
+
+<!-- Game modal -->
+<div class="modal" id="gameModal">
+  <div class="box">
+    <button class="close" data-close>×</button>
+    <h3 style="margin:0 0 8px">🚬 タバコ潰し（20秒）</h3>
+    <div class="hud"><span>SCORE <b id="score">0</b></span><span>TIME <b id="gtime">20.000</b></span></div>
+    <div id="game"></div>
+    <p class="sub" style="margin:10px 0 0">落ちてくる🚬をタップで潰せ！ 🥦（健康）を潰すと減点</p>
+    <button id="startGame" style="margin-top:10px">スタート</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  const TARGET = new Date('2026-12-26T06:00:00+09:00').getTime();
+  const $ = id => document.getElementById(id);
+  const pad = (n, l = 2) => String(n).padStart(l, '0');
+  const fmt = n => n.toLocaleString('ja-JP');
+
+  // ---------- state ----------
+  const KEY = 'nosmoke-v1';
+  const state = Object.assign({
+    start: Date.now(), perDay: 20, price: 600, perPack: 20, wins: 0, best: 0, done: false
+  }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  save();
+
+  function toast(msg, ms = 2600) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
+  }
+
+  // ---------- settings ----------
+  const toLocalInput = ts => { const d = new Date(ts); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+  function loadForm() {
+    $('inStart').value = toLocalInput(state.start);
+    $('inPerDay').value = state.perDay; $('inPrice').value = state.price; $('inPerPack').value = state.perPack;
+  }
+  loadForm();
+  $('saveBtn').onclick = () => {
+    const s = new Date($('inStart').value).getTime();
+    if (!isNaN(s)) state.start = Math.min(s, Date.now());
+    state.perDay = +$('inPerDay').value || 20; state.price = +$('inPrice').value || 600; state.perPack = +$('inPerPack').value || 20;
+    save(); loadForm(); renderMilestones(true); toast('保存しました ✅');
+  };
+  $('resetBtn').onclick = () => {
+    if (!confirm('記録をリセットしますか？（開始日時が今になります）')) return;
+    Object.assign(state, { start: Date.now(), wins: 0, best: 0, done: false }); save(); loadForm(); renderMilestones(true);
+    toast('リセットしました。今日からまた一歩ずつ。');
+  };
+
+  // ---------- milestones ----------
+  const MILESTONES = [
+    [20 * 60e3, '20分', '血圧と脈拍が正常値に近づく'],
+    [8 * 3600e3, '8時間', '血中の一酸化炭素濃度が下がり、酸素濃度が正常に'],
+    [24 * 3600e3, '24時間', '心臓発作のリスクが下がり始める'],
+    [48 * 3600e3, '48時間', '味覚・嗅覚が戻り始める'],
+    [72 * 3600e3, '72時間', '気管支がゆるみ、呼吸がラクに。ニコチンが体から抜ける'],
+    [7 * 86400e3, '1週間', '禁断症状のピークを越える'],
+    [14 * 86400e3, '2週間', '血液循環と肺機能が改善し始める'],
+    [30 * 86400e3, '1ヶ月', '咳や息切れが減ってくる'],
+  ];
+  let doneCount = -1;
+  function renderMilestones(force) {
+    const el = Date.now() - state.start;
+    const n = MILESTONES.filter(m => el >= m[0]).length;
+    if (n === doneCount && !force) return;
+    if (doneCount >= 0 && n > doneCount && !force) toast('🎉 マイルストーン達成：' + MILESTONES[n - 1][2]);
+    doneCount = n;
+    $('milestones').innerHTML = MILESTONES.map((m, i) =>
+      `<li class="${i < n ? 'done' : ''}"><span class="ic">${i < n ? '✅' : '⏳'}</span><span class="t">${m[1]}</span><span class="d">${m[2]}</span></li>`).join('');
+  }
+  renderMilestones(true);
+
+  // ---------- main loop ----------
+  const BUYS = [[130, 'コンビニコーヒー'], [600, 'ラーメン1杯'], [1900, '映画1本'], [5000, 'ちょっといい焼肉'], [12000, 'サウナ付きホテル1泊'], [60000, 'Switch 2']];
+  function fmtDur(ms) {
+    const d = Math.floor(ms / 86400e3), h = Math.floor(ms / 3600e3) % 24, m = Math.floor(ms / 60e3) % 60, s = Math.floor(ms / 1e3) % 60;
+    return (d ? d + '日' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
+  }
+  let lastSecond = -1;
+  function tick() {
+    const now = Date.now();
+    let left = Math.max(0, TARGET - now);
+    $('d').textContent = pad(Math.floor(left / 86400e3));
+    $('h').textContent = pad(Math.floor(left / 3600e3) % 24);
+    $('m').textContent = pad(Math.floor(left / 60e3) % 60);
+    $('s').textContent = pad(Math.floor(left / 1e3) % 60);
+    $('ms').textContent = pad(left % 1000, 3);
+    $('totalMs').textContent = '残り ' + fmt(left) + ' ms';
+
+    // progress
+    const total = Math.max(1, TARGET - state.start);
+    const p = Math.min(1, Math.max(0, (now - state.start) / total));
+    $('burnt').style.width = (p * 100) + '%';
+    $('ember').style.right = `calc(${p * 100}% - 4px)`;
+    $('ember').style.display = p >= 1 ? 'none' : '';
+    $('pct').textContent = (p * 100).toFixed(6) + '%';
+
+    // stats
+    const el = Math.max(0, now - state.start);
+    const cigs = el / 86400e3 * state.perDay;
+    const yen = cigs * state.price / state.perPack;
+    $('elapsed').textContent = fmtDur(el);
+    $('saved').textContent = '¥' + yen.toFixed(4);
+    $('notSmoked').textContent = cigs.toFixed(5) + '本';
+    const life = Math.floor(cigs * 11);
+    $('life').textContent = life >= 60 ? Math.floor(life / 60) + '時間' + (life % 60) + '分' : life + '分';
+    $('wins').textContent = state.wins;
+    $('best').textContent = state.best;
+
+    const sec = Math.floor(now / 1000);
+    if (sec !== lastSecond) {
+      lastSecond = sec;
+      const can = BUYS.filter(b => yen >= b[0]).pop();
+      $('buyable').textContent = can ? `💡 浮いたお金で「${can[1]}」が買えます` : '💡 浮いたお金で何を買うか、考えておこう';
+      $('startLabel').textContent = '開始：' + new Date(state.start).toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' });
+      renderMilestones();
+    }
+
+    if (left === 0 && !finished) finish();
+    requestAnimationFrame(tick);
+  }
+  let finished = false;
+  function finish() {
+    finished = true;
+    document.body.classList.add('finished');
+    $('subtitle').textContent = '🎉 達成おめでとう！！ あなたは煙に勝ちました。';
+    document.querySelector('#timerCard h2').textContent = 'ゴール達成！🏆';
+    if (!state.done) { state.done = true; save(); }
+    confetti(6000);
+  }
+  requestAnimationFrame(tick);
+
+  // ---------- smoke background (mouse blows it away) ----------
+  const sc = $('smoke'), sx = sc.getContext('2d');
+  let W, H; const mouse = { x: -999, y: -999 };
+  function resize() { W = sc.width = innerWidth; H = sc.height = innerHeight; $('confetti').width = W; $('confetti').height = H; }
+  resize(); addEventListener('resize', resize);
+  addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  const puffs = Array.from({ length: 40 }, () => newPuff(true));
+  function newPuff(init) {
+    return { x: Math.random() * innerWidth, y: init ? Math.random() * innerHeight : innerHeight + 60,
+      r: 40 + Math.random() * 80, vx: (Math.random() - .5) * .3, vy: -(.2 + Math.random() * .5), a: .03 + Math.random() * .05 };
+  }
+  function drawSmoke() {
+    sx.clearRect(0, 0, W, H);
+    // the smoke fades as you approach the goal
+    const total = Math.max(1, TARGET - state.start);
+    const fade = 1 - Math.min(1, Math.max(0, (Date.now() - state.start) / total)) * .8;
+    for (const p of puffs) {
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
+      if (d2 < 22000) { const f = 1.8 / Math.sqrt(d2 + 1); p.vx += dx * f * .5; p.vy += dy * f * .5; }
+      p.vx *= .97; p.vy = p.vy * .97 - .012;
+      p.x += p.vx; p.y += p.vy; p.r += .05;
+      if (p.y < -150 || p.x < -200 || p.x > W + 200) Object.assign(p, newPuff(false));
+      const g = sx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+      g.addColorStop(0, `rgba(180,190,200,${p.a * fade})`); g.addColorStop(1, 'rgba(180,190,200,0)');
+      sx.fillStyle = g; sx.beginPath(); sx.arc(p.x, p.y, p.r, 0, 7); sx.fill();
+    }
+    requestAnimationFrame(drawSmoke);
+  }
+  drawSmoke();
+
+  // ---------- confetti ----------
+  function confetti(duration = 3000) {
+    const c = $('confetti'), x = c.getContext('2d');
+    const colors = ['#3ddc97', '#ffd166', '#ff6b6b', '#4cc9f0', '#f72585', '#fff'];
+    const ps = Array.from({ length: 220 }, () => ({ x: Math.random() * W, y: -20 - Math.random() * H, w: 6 + Math.random() * 6,
+      h: 8 + Math.random() * 8, vy: 2 + Math.random() * 3, vx: (Math.random() - .5) * 2, r: Math.random() * 6, vr: (Math.random() - .5) * .3,
+      c: colors[Math.random() * colors.length | 0] }));
+    const end = Date.now() + duration;
+    (function frame() {
+      x.clearRect(0, 0, W, H);
+      for (const p of ps) {
+        p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        if (p.y > H + 20 && Date.now() < end) { p.y = -20; p.x = Math.random() * W; }
+        x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore();
+      }
+      if (Date.now() < end || ps.some(p => p.y < H + 20)) requestAnimationFrame(frame); else x.clearRect(0, 0, W, H);
+    })();
+  }
+
+  // ---------- modals ----------
+  function openModal(id) { $(id).classList.add('open'); }
+  function closeModal(m) { m.classList.remove('open'); if (m.id === 'sosModal') stopBreath(); if (m.id === 'gameModal') stopGame(); }
+  document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m || e.target.hasAttribute('data-close')) closeModal(m); });
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal.open').forEach(closeModal); });
+
+  // ---------- SOS: 4-7-8 breathing ----------
+  const QUOTES = [
+    '渇望の波は3〜5分で去る。この呼吸が終わる頃には弱まってるはず。',
+    'その1本は「ストレス解消」じゃなくて「ニコチン切れの解消」なだけ。',
+    'ここで吸ったら、カウンターの数字がもったいなさすぎる。',
+    '水を一杯飲もう。歯を磨くのも効く。',
+    '未来の自分から：「あの時がまんしてくれてありがとう」',
+    '1本だけ、は存在しない。',
+    'あなたはもう、吸わない人です。',
+  ];
+  let breathTimers = [];
+  function stopBreath() { breathTimers.forEach(clearTimeout); breathTimers.forEach(clearInterval); breathTimers = []; }
+  $('sosBtn').onclick = () => {
+    openModal('sosModal');
+    $('quote').textContent = QUOTES[Math.random() * QUOTES.length | 0];
+    const circle = $('circle'), phase = $('phase'), count = $('count');
+    const steps = [['吸って…（鼻から）', 4, 1], ['止めて…', 7, 1], ['吐いて…（口から）', 8, .5]];
+    let cycle = 0; const CYCLES = 3;
+    function runStep(i) {
+      if (i >= steps.length) { cycle++; if (cycle < CYCLES) return runStep(0);
+        phase.textContent = '✨ よく耐えた！'; count.textContent = '';
+        state.wins++; save(); toast('誘惑に勝った！ 通算 ' + state.wins + ' 勝 💪'); confetti(1500); return; }
+      const [label, sec, scale] = steps[i];
+      phase.textContent = `${label}（${cycle + 1}/${CYCLES}）`;
+      circle.style.transitionDuration = sec + 's'; circle.style.transform = `scale(${scale})`;
+      let n = sec; count.textContent = n;
+      const iv = setInterval(() => { n--; count.textContent = n > 0 ? n : ''; }, 1000); breathTimers.push(iv);
+      breathTimers.push(setTimeout(() => { clearInterval(iv); runStep(i + 1); }, sec * 1000));
+    }
+    stopBreath(); circle.style.transitionDuration = '0s'; circle.style.transform = 'scale(.5)';
+    phase.textContent = '準備…'; count.textContent = '';
+    breathTimers.push(setTimeout(() => runStep(0), 800));
+  };
+
+  // ---------- Game ----------
+  let game = null;
+  function stopGame() { if (game) { cancelAnimationFrame(game.raf); game.items.forEach(i => i.el.remove()); game = null; } $('startGame').disabled = false; }
+  $('gameBtn').onclick = () => { openModal('gameModal'); $('score').textContent = 0; $('gtime').textContent = '20.000'; };
+  $('startGame').onclick = () => {
+    stopGame();
+    const area = $('game'); $('startGame').disabled = true;
+    game = { items: [], score: 0, end: performance.now() + 20000, next: 0, raf: 0 };
+    const g = game;
+    function spawn(t) {
+      const good = Math.random() < .18;
+      const el = document.createElement('div'); el.className = 'falling'; el.textContent = good ? '🥦' : '🚬';
+      const item = { el, x: Math.random() * (area.clientWidth - 40), y: -40, v: 1.5 + Math.random() * 2 + (20000 - (g.end - t)) / 6000, good };
+      el.addEventListener('pointerdown', e => {
+        e.preventDefault(); if (!game) return;
+        const pts = good ? -3 : 1; g.score = Math.max(0, g.score + pts); $('score').textContent = g.score;
+        const pop = document.createElement('div'); pop.className = 'pop'; pop.textContent = good ? '-3 健康は大事！' : '+1 💥';
+        pop.style.left = item.x + 'px'; pop.style.top = item.y + 'px'; if (good) pop.style.color = 'var(--warn)';
+        area.appendChild(pop); setTimeout(() => pop.remove(), 700);
+        if (good) area.classList.add('shake'), setTimeout(() => area.classList.remove('shake'), 400);
+        el.remove(); g.items = g.items.filter(i => i !== item);
+      });
+      area.appendChild(el); g.items.push(item);
+    }
+    function loop(t) {
+      if (game !== g) return;
+      const left = Math.max(0, g.end - t);
+      $('gtime').textContent = (left / 1000).toFixed(3);
+      if (t > g.next) { spawn(t); g.next = t + Math.max(220, 650 - (20000 - left) / 40); }
+      for (const it of g.items) {
+        it.y += it.v; it.el.style.transform = `translate(${it.x}px, ${it.y}px) rotate(${it.y}deg)`;
+        if (it.y > area.clientHeight) it.el.remove();
+      }
+      g.items = g.items.filter(i => i.y <= area.clientHeight);
+      if (left <= 0) {
+        const s = g.score; const isBest = s > state.best;
+        if (isBest) { state.best = s; save(); confetti(2000); }
+        stopGame(); toast(`🚬 ${s} 本潰した！` + (isBest ? ' ハイスコア更新！🏆' : ''), 3500); return;
+      }
+      g.raf = requestAnimationFrame(loop);
+    }
+    g.raf = requestAnimationFrame(loop);
+  };
+
+  // ---------- Omikuji ----------
+  const OMIKUJI = [
+    ['大吉', '今日は誘惑ゼロの日。浮いたお金でおいしいものを。'],
+    ['中吉', '空気がいつもよりおいしく感じるはず。'],
+    ['小吉', '吸いたくなったらガムを噛め。'],
+    ['吉', 'コーヒーの香りがよくわかる日。'],
+    ['末吉', '飲み会には要注意。ノンアルで乗り切れ。'],
+    ['凶', 'だが禁煙中のあなたに凶はない。実質大吉。'],
+    ['禁煙吉', '12/26 の朝、最高の深呼吸ができるでしょう。'],
+  ];
+  $('gachaBtn').onclick = () => {
+    const [k, v] = OMIKUJI[Math.random() * OMIKUJI.length | 0];
+    toast(`🎰【${k}】${v}`, 4000);
+    if (k === '大吉' || k === '禁煙吉') confetti(1200);
+  };
+
+  // ---------- Easter eggs ----------
+  // 1) type "smoke" → fire alarm
+  // 2) Konami code → celebration preview
+  // 3) click the ember 5 times → it puffs back
+  let buf = '';
+  const KONAMI = 'ArrowUpArrowUpArrowDownArrowDownArrowLeftArrowRightArrowLeftArrowRightba';
+  let kbuf = '';
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    buf = (buf + e.key.toLowerCase()).slice(-10);
+    kbuf = (kbuf + e.key).slice(-KONAMI.length);
+    if (buf.endsWith('smoke') || buf.endsWith('tabako')) {
+      document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 400);
+      toast('🚨 火災報知器が作動しました。ここは禁煙エリアです。');
+      for (const p of puffs) { p.vy -= 6; p.vx += (Math.random() - .5) * 8; }
+    }
+    if (kbuf === KONAMI) { toast('🎮 ゴールの瞬間を先取り体験！'); confetti(4000); }
+  });
+  let emberClicks = 0;
+  document.querySelector('.cig').addEventListener('click', () => {
+    emberClicks++;
+    if (emberClicks === 5) { toast('🧯 消火！ 最後の1本はあなたが消した。'); emberClicks = 0;
+      $('ember').animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }], 1500); }
+  });
+  console.log('%c🚭 ここまで来たあなたはもう大丈夫。', 'font-size:18px;color:#3ddc97');
+})();
+</script>
+</body>
+</html>
