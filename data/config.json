@@ -1,0 +1,22 @@
+{
+  "startAt": "2026-12-12T06:00:00+09:00",
+  "goalAt": "2026-12-26T06:00:00+09:00",
+  "timeZone": "Asia/Tokyo",
+
+  "storageKey": "nosmoke-v2",
+  "legacyStorageKey": "nosmoke-v1",
+
+  "defaults": {
+    "perDay": 10,
+    "price": 600,
+    "perPack": 20
+  },
+
+  "minutesLostPerCigarette": 11,
+
+  "game": {
+    "durationMs": 20000,
+    "lungChance": 0.2,
+    "lungPenalty": 3
+  }
+}
