@@ -12,12 +12,13 @@ import { initBreath } from './features/breath.js';
 import { initGame } from './features/game.js';
 import { initJudge } from './features/judge.js';
 import { initEasterEggs } from './features/eastereggs.js';
+import { initDiary } from './features/diary.js';
 import { confetti } from './lib/confetti.js';
 
 const RECOVERY_REFRESH_SECONDS = 30;
 
 async function loadJson(path) {
-  const res = await fetch(path);
+  const res = await fetch(path, { cache: 'no-cache' }); // revalidate: the diary changes during the day
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
   return res.json();
 }
@@ -30,7 +31,11 @@ function showLoadError(err) {
 
 async function start() {
   window.appStarted = true;
-  const [config, content] = await Promise.all([loadJson('data/config.json'), loadJson('data/content.json')]);
+  const [config, content, diary] = await Promise.all([
+    loadJson('data/config.json'),
+    loadJson('data/content.json'),
+    loadJson('data/diary.json').catch(() => ({ entries: [] })), // the page still works without it
+  ]);
   const store = createStore(config);
 
   // Shared by every module. `start` is a getter because the settings can change it.
@@ -50,6 +55,7 @@ async function start() {
   initGame(app);
   initJudge(app);
   initEasterEggs(showTitleCard);
+  initDiary(app, diary);
 
   renderRecovery(Date.now(), true);
   showTitleCard();

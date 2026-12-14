@@ -14,6 +14,13 @@
 
   "minutesLostPerCigarette": 11,
 
+  "github": {
+    "owner": "nishi240masa",
+    "repo": "no-smoking-countdown",
+    "branch": "main",
+    "diaryPath": "data/diary.json"
+  },
+
   "game": {
     "durationMs": 20000,
     "lungChance": 0.2,

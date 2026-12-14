@@ -79,6 +79,22 @@
 </section>
 <div class="hz red"></div>
 
+<section class="band" id="diary">
+  <div class="wrap">
+    <div class="en">OPERATION LOG</div>
+    <h2 class="ttl">作戦日誌</h2>
+    <p class="lead">毎日のひとこと。書けるのは作戦の本人だけ。</p>
+    <form class="pn editor" id="diaryForm" hidden>
+      <div class="erow">
+        <label for="diaryDay">日<select id="diaryDay"></select></label>
+        <label for="diaryText">ひとこと（140字まで・空で保存すると削除）<input id="diaryText" autocomplete="off" enterkeyhint="send"></label>
+      </div>
+      <div class="row"><button class="go" type="submit" id="diarySave">記録する</button><button type="button" id="diaryLogout">ログアウト</button><span id="diaryStatus"></span></div>
+    </form>
+    <ol class="logs" id="diaryList"></ol>
+  </div>
+</section>
+
 <section class="band">
   <div class="wrap">
     <div class="en">RECOVERY SEQUENCE</div>
@@ -104,7 +120,7 @@
 </section>
 
 <div class="hz"></div>
-<footer class="band">煙は、この画面の中だけで十分だ。隠しコマンドもいくつかある。</footer>
+<footer class="band">煙は、この画面の中だけで十分だ。隠しコマンドもいくつかある。<br><button class="linkish" id="loginOpen" type="button">編集者ログイン</button></footer>
 
 <div class="modal" id="sosModal">
   <div class="box pn">
@@ -137,6 +153,26 @@
     <h3>喫煙申請、審議中</h3>
     <div class="judges" id="judges"></div>
     <div id="verdict"></div>
+  </div>
+</div>
+
+<div class="modal" id="loginModal">
+  <div class="box pn">
+    <button class="x" data-close aria-label="閉じる">×</button>
+    <div class="en">AUTHORIZATION</div>
+    <h3>編集者認証</h3>
+    <ol class="help">
+      <li>GitHub で <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token を新規作成</a></li>
+      <li>Repository access：Only select repositories → no-smoking-countdown</li>
+      <li>Permissions → Repository permissions → Contents：Read and write</li>
+      <li>作成されたトークン（github_pat_…）を下に貼る</li>
+    </ol>
+    <form id="loginForm">
+      <label for="tokenInput">トークン<input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <button class="go" type="submit">認証</button>
+      <p id="loginStatus"></p>
+    </form>
+    <p>トークンはこの端末のブラウザにだけ保存され、GitHub 以外には送られない。</p>
   </div>
 </div>
 

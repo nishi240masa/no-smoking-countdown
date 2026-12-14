@@ -37,6 +37,9 @@ export function shortDateTime(ts, timeZone) {
   return `${parts.month}.${parts.day} ${parts.hour}:${parts.minute}`;
 }
 
+/** 12.12 in the given time zone */
+export const shortDate = (ts, timeZone) => shortDateTime(ts, timeZone).split(' ')[0];
+
 /** 2026/12/13 21:39:54.739 in the given time zone */
 export function clockText(ts, timeZone) {
   const s = new Intl.DateTimeFormat('ja-JP', {
