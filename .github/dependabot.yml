@@ -1,0 +1,13 @@
+# Keep the hash-pinned GitHub Actions up to date.
+# Dependabot opens a PR that swaps in the new commit hash (and updates the "# vX.Y.Z" comment).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7 # skip releases younger than a week
+    commit-message:
+      prefix: ci
+    open-pull-requests-limit: 3
