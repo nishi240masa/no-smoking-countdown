@@ -222,7 +222,7 @@ footer{text-align:center;color:#8a7a65;font-size:14px}
       <summary>作戦設定</summary>
       <div class="form">
         <label for="inStart">禁煙開始日時<input type="datetime-local" id="inStart"></label>
-        <label for="inPerDay">1日に吸っていた本数<input type="number" id="inPerDay" min="1" value="20"></label>
+        <label for="inPerDay">1日に吸っていた本数<input type="number" id="inPerDay" min="1" value="10"></label>
         <label for="inPrice">1箱の値段（円）<input type="number" id="inPrice" min="1" value="600"></label>
         <label for="inPerPack">1箱の本数<input type="number" id="inPerPack" min="1" value="20"></label>
       </div>
@@ -279,8 +279,10 @@ footer{text-align:center;color:#8a7a65;font-size:14px}
   const pad = (n, l = 2) => String(n).padStart(l, '0');
   const KEY = 'nosmoke-v2';
   const old = JSON.parse(localStorage.getItem('nosmoke-v1') || '{}');
-  const state = Object.assign({ start: START0, perDay: old.perDay || 20, price: old.price || 600, perPack: old.perPack || 20, wins: old.wins || 0, best: old.best || 0, done: false },
+  const state = Object.assign({ start: START0, perDay: 10, price: old.price || 600, perPack: old.perPack || 20, wins: old.wins || 0, best: old.best || 0, done: false },
     JSON.parse(localStorage.getItem(KEY) || '{}'));
+  // one-time migration: default changed from 20 to 10 per day
+  if (state.cfg !== 2) { if (state.perDay === 20) state.perDay = 10; state.cfg = 2; }
   const save = () => localStorage.setItem(KEY, JSON.stringify(state));
   save();
 
@@ -321,7 +323,7 @@ footer{text-align:center;color:#8a7a65;font-size:14px}
   $('saveBtn').onclick = () => {
     const s = new Date($('inStart').value).getTime();
     if (!isNaN(s)) state.start = Math.min(s, Date.now());
-    state.perDay = +$('inPerDay').value || 20; state.price = +$('inPrice').value || 600; state.perPack = +$('inPerPack').value || 20;
+    state.perDay = +$('inPerDay').value || 10; state.price = +$('inPrice').value || 600; state.perPack = +$('inPerPack').value || 20;
     save(); loadForm(); renderRec(true); toast('作戦設定を更新した');
   };
   $('resetBtn').onclick = () => { state.start = START0; save(); loadForm(); renderRec(true); toast('開始日時を 12.12 06:00 に戻した'); };
