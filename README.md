@@ -17,25 +17,25 @@
 
 ## 作戦日誌（自分だけが書ける日記）
 
-日記は `data/diary.json` に保存され、ページ上では誰でも読める。書けるのは、このリポジトリに書き込めるトークンを持っている人（＝リポジトリの持ち主）だけ。
+日記は `data/diary.json` に保存され、ページ上では誰でも読める。書き込みは GitHub の Issue と Actions で行う。ブラウザにトークンは保存しない。
 
-### 初回だけ：トークンを作ってログインする
+### 書き方
 
-1. GitHub で [Fine-grained token を新規作成](https://github.com/settings/personal-access-tokens/new)
-   - Repository access：Only select repositories → `no-smoking-countdown`
-   - Permissions → Repository permissions → **Contents：Read and write**（他は不要）
-   - Expiration：作戦終了後（例：2027年1月末）で十分
-2. 公開ページ最下部の「編集者ログイン」にトークンを貼る
-3. 「作戦日誌」の欄に入力フォームが出る。日を選んで、ひとことを書いて「記録する」
+1. ページの「作戦日誌」→「日誌を書く（本人用）」で、日とひとことを入れて「GitHub で送信」
+2. GitHub の Issue 作成画面（タイトル `[diary] day 3`、本文がひとこと）が開くので、そのまま Create
+3. `.github/workflows/diary.yml` が `data/diary.json` を更新してコミットし、Issue にコメントして閉じる。ページへの反映は1〜2分
 
-- 記録すると GitHub API 経由で `data/diary.json` にコミットされる（コミットメッセージ `diary: 第N日`）。公開ページへの反映は1分ほど。
-- ひとことを空にして保存すると、その日の記録が消える。
-- トークンはその端末のブラウザ（localStorage）にだけ保存され、`api.github.com` 以外には送られない。スマホと PC で使うなら、それぞれでログインする。
-- トークンが漏れたら、GitHub の Settings → Developer settings → Personal access tokens から削除すれば即無効になる。
+GitHub の Issue 画面から直接、タイトル `[diary] day N`・本文にひとことを書いても同じ。本文を `/delete` にするとその日の記録が消える。
+
+### 自分しか書けない理由
+
+- ワークフローは **Issue の作成者がリポジトリの持ち主のときだけ** 実行される（`github.event.issue.user.login == github.repository_owner`）。他人の Issue は無視される。
+- 認証は GitHub のログインそのもの。ページ側は Issue 作成画面へのリンクを作るだけなので、盗まれるトークンがない。
+- Issue の本文はシェルに埋め込まず環境変数で渡し、`scripts/apply-diary-issue.mjs` が検証してから JSON に書く（日は 1〜14、140字まで、1行）。
 
 ### 注意
 
-日記はブラウザから直接コミットされるので、ローカルで作業する前は `git pull` しておく。
+日記は Actions がコミットするので、ローカルで作業する前は `git pull` しておく。
 
 ## ローカルで動かす
 
@@ -70,7 +70,7 @@ js/
   store.js            localStorage の読み書きと古い保存データの移行
   calc.js             計算（純粋関数）：残り時間、進捗、節約額、回復段階…
   format.js           表示用の整形（純粋関数）：¥表記、経過時間、漢数字…
-  diary.js            日誌データのルール（純粋関数）：追加・上書き・削除・文字数
+  diary.js            日誌データのルール（純粋関数）：追加・上書き・削除・Issue の形式
   ui/                 常に表示されている欄
     timer.js            7セグのカウントダウン
     hero.js             ゲージ・進捗率・ステータス・時計
@@ -83,11 +83,14 @@ js/
     game.js             誘惑殲滅戦
     judge.js            三系統判定
     eastereggs.js       隠しコマンド
-    diary.js            作戦日誌の表示・ログイン・書き込み
+    diary.js            作戦日誌の表示と、Issue 作成画面を開くフォーム
   lib/                汎用部品
     modal.js / toast.js / confetti.js
-    github.js           GitHub API で JSON ファイルを読み書きする
-tests/                calc / format / store の移行 / 日誌データのテスト
+scripts/
+  apply-diary-issue.mjs  Actions から呼ばれ、Issue の内容を data/diary.json に書く
+.github/workflows/
+  diary.yml           持ち主の [diary] Issue → diary.json 更新 → コミット → Issue を閉じる
+tests/                calc / format / store の移行 / 日誌データと Issue 形式のテスト
 ```
 
 ### データの流れ

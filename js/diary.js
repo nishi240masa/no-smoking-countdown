@@ -26,3 +26,27 @@ export function parseDiary(json) {
   const list = Array.isArray(json?.entries) ? json.entries : [];
   return sortEntries(list.filter(e => Number.isInteger(e?.day) && typeof e.text === 'string'));
 }
+
+// ---- Diary entries arrive as GitHub issues ----
+// Title "[diary] day 3", body = the text. A body of "/delete" (or empty) removes that day.
+
+export const ISSUE_PREFIX = '[diary]';
+export const DELETE_COMMAND = '/delete';
+
+/** Title and body for a new issue that writes `text` on `day`. */
+export function issueFor(day, text) {
+  return { title: `${ISSUE_PREFIX} day ${day}`, body: normalizeText(text) || DELETE_COMMAND };
+}
+
+/**
+ * Read an issue back. Throws with a readable message if it is not a valid diary issue.
+ * @returns {{day: number, text: string | null}}  text null means delete
+ */
+export function parseIssue(title, body, totalDays) {
+  const m = /^\[diary\]\s*day\s*(\d+)\s*$/i.exec(String(title).trim());
+  if (!m) throw new Error(`タイトルは「${ISSUE_PREFIX} day 3」の形にしてください`);
+  const day = Number(m[1]);
+  if (day < 1 || day > totalDays) throw new Error(`日は 1〜${totalDays} の範囲で指定してください`);
+  const text = normalizeText(String(body ?? '').replace(/\r/g, ''));
+  return { day, text: text && text !== DELETE_COMMAND ? text : null };
+}

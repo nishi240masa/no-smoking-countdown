@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MAX_LENGTH, normalizeText, parseDiary, upsertEntry, removeEntry } from '../js/diary.js';
+import { MAX_LENGTH, normalizeText, parseDiary, upsertEntry, removeEntry, issueFor, parseIssue } from '../js/diary.js';
 
 const NOW = new Date('2026-12-14T03:00:00Z');
 
@@ -32,4 +32,27 @@ test('parse ignores broken entries and a missing file', () => {
 test('the shipped data/diary.json is valid', () => {
   const json = JSON.parse(readFileSync(new URL('../data/diary.json', import.meta.url)));
   assert.ok(Array.isArray(json.entries));
+});
+
+test('issue round trip: what the page sends is what the workflow reads', () => {
+  const { title, body } = issueFor(3, ' コーヒーがうまい \n 明日も ');
+  assert.equal(title, '[diary] day 3');
+  assert.deepEqual(parseIssue(title, body, 14), { day: 3, text: 'コーヒーがうまい 明日も' });
+});
+
+test('issue: empty text or /delete means delete', () => {
+  assert.equal(issueFor(2, '   ').body, '/delete');
+  assert.deepEqual(parseIssue('[diary] day 2', '/delete', 14), { day: 2, text: null });
+  assert.deepEqual(parseIssue('[diary] day 2', '', 14), { day: 2, text: null });
+  assert.deepEqual(parseIssue('[diary] day 2', null, 14), { day: 2, text: null });
+});
+
+test('issue: Windows line breaks from the GitHub form are folded', () => {
+  assert.equal(parseIssue('[diary] day 1', 'a\r\nb', 14).text, 'a b');
+});
+
+test('issue: bad titles and out-of-range days are rejected', () => {
+  assert.throws(() => parseIssue('バグ報告', 'x', 14), /タイトル/);
+  assert.throws(() => parseIssue('[diary] day 0', 'x', 14), /1〜14/);
+  assert.throws(() => parseIssue('[diary] day 15', 'x', 14), /1〜14/);
 });

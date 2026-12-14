@@ -1,0 +1,74 @@
+# Owner-only diary: an issue titled "[diary] day N" by the repository owner
+# is written into data/diary.json, then the issue is closed.
+# Issues from anyone else are ignored (the job does not run).
+
+name: diary
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write   # commit data/diary.json
+  issues: write     # comment on and close the issue
+  pages: write      # ask GitHub Pages to rebuild
+
+concurrency:
+  group: diary      # one entry at a time, so commits never race
+  cancel-in-progress: false
+
+jobs:
+  write:
+    if: >-
+      github.event.issue.user.login == github.repository_owner &&
+      startsWith(github.event.issue.title, '[diary]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Update data/diary.json
+        id: apply
+        # The issue text is passed only through env vars, never pasted into the script.
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: node scripts/apply-diary-issue.mjs
+
+      - name: Commit and push
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          DAY: ${{ steps.apply.outputs.day }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/diary.json
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "diary: day $DAY (#$ISSUE_NUMBER)"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase; done
+          exit 1
+
+      - name: Rebuild GitHub Pages
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+
+      - name: Close the issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          SUMMARY: ${{ steps.apply.outputs.summary }}
+        run: gh issue close "$ISSUE_NUMBER" --repo "${{ github.repository }}" --comment "$SUMMARY（ページへの反映は1〜2分）"
+
+      - name: Report failure on the issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ERROR: ${{ steps.apply.outputs.error }}
+        run: gh issue comment "$ISSUE_NUMBER" --repo "${{ github.repository }}" --body "記録できませんでした：${ERROR:-ワークフローのログを確認してください}"

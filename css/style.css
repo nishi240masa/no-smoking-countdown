@@ -148,15 +148,12 @@ footer{text-align:center;color:#8a7a65;font-size:14px}
 .log p{margin:0;font-size:17px;overflow-wrap:anywhere}
 .logs .empty{color:#7a6a55}
 @media(max-width:600px){.log{grid-template-columns:minmax(0,1fr)}}
-.editor{display:grid;gap:4px;margin-bottom:20px}
+.editor{margin-bottom:20px}
+.editor summary{cursor:pointer;font:700 17px var(--body);color:var(--or);min-height:44px;display:flex;align-items:center}
+.editor summary::after{content:none}
+.editor form{display:grid;gap:4px;margin-top:8px}
+.note{color:#c9b9a3;font-size:14px;margin:10px 0 0}
 .erow{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:12px}
 @media(max-width:600px){.erow{grid-template-columns:minmax(0,1fr)}}
 select{font:500 16px var(--body);padding:10px 12px;border:1px solid var(--or);background:#000;color:var(--wh);min-height:44px;border-radius:0}
-#diaryStatus{align-self:center;color:var(--or2);font-size:14px}
-.linkish{background:none;border:0;color:#8a7a65;text-decoration:underline;font-size:14px;font-weight:500;padding:8px 12px;margin-top:8px;text-align:center}
-.linkish:hover{background:none;color:var(--or)}
-.help{text-align:left;color:#c9b9a3;font-size:14px;margin:16px 0;padding-left:1.4em}
-.help a{color:var(--or)}
-#loginForm{text-align:left}
-#loginStatus{min-height:1.5em;color:var(--or2)}
 .editor .go{width:auto;margin:0;padding-inline:32px}

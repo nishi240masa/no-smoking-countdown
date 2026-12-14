@@ -16,9 +16,7 @@
 
   "github": {
     "owner": "nishi240masa",
-    "repo": "no-smoking-countdown",
-    "branch": "main",
-    "diaryPath": "data/diary.json"
+    "repo": "no-smoking-countdown"
   },
 
   "game": {
